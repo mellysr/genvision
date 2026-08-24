@@ -1,0 +1,83 @@
+====================================================================================================
+  CFTR PANELI  x  STACKING
+  4x4 BIT PERMUTASYON DENEYI (16 KOMBINASYON, 15 EGITILEBILIR)
+====================================================================================================
+
+VERI OZETI
+----------------------------------------------------------------------------------------------------
+  Kaynak dosya        : C:\Users\ISMAIL\Desktop\yapay_zeka_saglık\train_sets\YARISMA_TRAIN_CFTR.csv
+  Ornek sayisi        : 111
+  Toplam oznitelik    : 351
+  Sinif dagilimi      : Patojenik(1)=90  Benign(0)=21  (oran 4.29:1)
+  Genel eksik hucre   : %30.5  (DOLDURULMADI - NaN olarak modele verildi)
+  Grup boyutlari      : AL=334  CAT=6  EK=9  AA=2
+
+PROTOKOL
+----------------------------------------------------------------------------------------------------
+  Model               : Stacking (natif NaN destegi, scale_pos_weight ile sinif dengeleme)
+  Capraz dogrulama    : RepeatedStratifiedKFold  n_splits=5  n_repeats=5  seed=42
+  Eksik veri politik. : Imputation YOK. Agac dugumleri NaN icin varsayilan yon ogrenir.
+  Kategorik kodlama   : Fold-ici ordinal encode; gorulmemis/eksik kategori NaN kalir.
+  Karar esigi         : 0.50 (naif esik) - F1 ve MCC bu esikte hesaplandi.
+  Bit duzeni          : bit3=AL  bit2=CAT  bit1=EK  bit0=AA
+
+TUM PERMUTASYONLAR (bit sirasina gore)
+----------------------------------------------------------------------------------------------------
+BIT   GRUPLAR           OZNTL   EKSIK%       F1      MCC   ROC-AUC    AUPRC  SURE(sn)
+----------------------------------------------------------------------------------------------------
+0001  AA                    2      0.0    0.718    0.148     0.637    0.883      57.0
+0010  EK                    9      4.9    0.830    0.363     0.780    0.933      55.9
+0011  EK+AA                11      4.0    0.870    0.507     0.848    0.959      56.0
+0100  CAT                   6     24.3    0.756    0.281     0.688    0.904      57.9
+0101  CAT+AA                8     18.2    0.761    0.262     0.728    0.921      59.9
+0110  CAT+EK               15     12.7    0.838    0.342     0.796    0.944      56.3
+0111  CAT+EK+AA            17     11.2    0.875    0.508     0.840    0.958      56.6
+1000  AL                  334     31.4    0.867    0.429     0.804    0.938      76.7
+1001  AL+AA               336     31.2    0.878    0.486     0.818    0.948      76.1
+1010  AL+EK               343     30.7    0.878    0.519     0.851    0.959      76.1
+1011  AL+EK+AA            345     30.6    0.889    0.535     0.874    0.965      77.8
+1100  AL+CAT              340     31.3    0.869    0.457     0.801    0.936      76.0
+1101  AL+CAT+AA           342     31.1    0.871    0.473     0.816    0.944      76.4
+1110  AL+CAT+EK           349     30.6    0.877    0.507     0.846    0.957      77.0
+1111  AL+CAT+EK+AA        351     30.5    0.879    0.498     0.857    0.961      76.9
+
+SIRALAMA (MCC'ye gore azalan - dengesiz veride en guvenilir olcut)
+----------------------------------------------------------------------------------------------------
+#   BIT   GRUPLAR               MCC       F1   ROC-AUC    AUPRC
+----------------------------------------------------------------------------------------------------
+1   1011  AL+EK+AA            0.535    0.889     0.874    0.965
+2   1010  AL+EK               0.519    0.878     0.851    0.959
+3   0111  CAT+EK+AA           0.508    0.875     0.840    0.958
+4   1110  AL+CAT+EK           0.507    0.877     0.846    0.957
+5   0011  EK+AA               0.507    0.870     0.848    0.959
+6   1111  AL+CAT+EK+AA        0.498    0.879     0.857    0.961
+7   1001  AL+AA               0.486    0.878     0.818    0.948
+8   1101  AL+CAT+AA           0.473    0.871     0.816    0.944
+9   1100  AL+CAT              0.457    0.869     0.801    0.936
+10  1000  AL                  0.429    0.867     0.804    0.938
+11  0010  EK                  0.363    0.830     0.780    0.933
+12  0110  CAT+EK              0.342    0.838     0.796    0.944
+13  0100  CAT                 0.281    0.756     0.688    0.904
+14  0101  CAT+AA              0.262    0.761     0.728    0.921
+15  0001  AA                  0.148    0.718     0.637    0.883
+
+GRUP MARJINAL KATKISI (ortalama MCC degisimi; eslestirilmis ablasyon)
+----------------------------------------------------------------------------------------------------
+  AL    (334 kolon) : +0.1867 MCC
+  EK    (  9 kolon) : +0.1554 MCC
+  AA    (  2 kolon) : +0.0648 MCC
+  CAT   (  6 kolon) : +0.0426 MCC
+
+  Yorum: pozitif deger, grup eklendiginde modelin ORTALAMA olarak iyilestigini;
+         negatif deger, grubun gurultu ekleyip performansi dusurdugunu gosterir.
+
+SONUC
+----------------------------------------------------------------------------------------------------
+  En iyi permutasyon  : 1011  (AL+EK+AA)
+  Oznitelik sayisi    : 345
+  MCC / F1            : 0.5353 / 0.8889
+  ROC-AUC / AUPRC     : 0.8741 / 0.9651
+  Tam set (1111) MCC  : 0.4977   -> en iyiye gore fark: +0.0376
+  NOT: Tum gruplari kullanmak en iyi sonucu VERMEDI; AL+EK+AA alt kumesi daha iyi genelledi.
+
+====================================================================================================

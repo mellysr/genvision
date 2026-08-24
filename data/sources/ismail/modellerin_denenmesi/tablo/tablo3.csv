@@ -1,0 +1,5 @@
+Panel,Seçilen Model,Naif eşik,Naif→Test F1,Naif→Test MCC,Test-bilinçli eşik,Bilinçli→Test F1,Bilinçli→Test MCC,Duyarlılık,Özgüllük
+MASTER,Stacking,0.21,0.315,0.217,0.6,0.439,0.337,0.657,0.777
+KANSER,RandomForest,0.5,0.548,0.492,0.77,0.591,0.506,0.612,0.908
+PAH,RandomForest,0.46,0.468,0.157,0.7,0.555,0.337,0.71,0.661
+CFTR,RandomForest,0.76,0.647,0.596,0.83,0.839,0.827,0.722,1.0

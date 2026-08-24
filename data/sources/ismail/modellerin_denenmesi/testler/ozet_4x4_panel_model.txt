@@ -1,0 +1,63 @@
+========================================================================================================
+  4x4 PANEL x ALGORITMA KARSILASTIRMASI
+  (her hucre = o ciftin 15 bit permutasyonu icindeki EN IYI sonucu)
+========================================================================================================
+
+EKSIK VERI : Hicbir modelde doldurma (imputation) yapilmadi.
+BIT DUZENI : bit3=AL  bit2=CAT  bit1=EK  bit0=AA
+OLCUT      : MCC (dengesiz veride en guvenilir tek sayi), esik 0.50
+
+EN IYI MCC MATRISI
+--------------------------------------------------------------------------------------------------------
+PANEL              XGBoost        LightGBM    RandomForest        Stacking           KAZANAN
+--------------------------------------------------------------------------------------------------------
+MASTER               0.530           0.539           0.498           0.532          LightGBM
+KANSER               0.708           0.714           0.672           0.690          LightGBM
+PAH                  0.406           0.413           0.145           0.401          LightGBM
+CFTR                 0.530           0.588           0.301           0.535          LightGBM
+
+EN IYI BIT MASKESI MATRISI
+--------------------------------------------------------------------------------------------------------
+PANEL                 XGBoost           LightGBM       RandomForest           Stacking
+--------------------------------------------------------------------------------------------------------
+MASTER          1011 AL+EK+AA  1111 AL+CAT+EK+AA         1010 AL+EK  1111 AL+CAT+EK+AA
+KANSER      1111 AL+CAT+EK+AA  1111 AL+CAT+EK+AA        0110 CAT+EK  1111 AL+CAT+EK+AA
+PAH            1110 AL+CAT+EK  1111 AL+CAT+EK+AA         0011 EK+AA  1111 AL+CAT+EK+AA
+CFTR            1011 AL+EK+AA      1011 AL+EK+AA            0001 AA      1011 AL+EK+AA
+
+TABLO2 ILE KARSILASTIRMA (onceki doldurmali boru hatti -> bu calisma)
+--------------------------------------------------------------------------------------------------------
+PANEL     ALGORITMA         TABLO2 MCC  BU CALISMA      FARK       EN IYI MASKE   SURE(sn)
+--------------------------------------------------------------------------------------------------------
+MASTER    XGBoost                0.401       0.530    +0.129      1011 AL+EK+AA        180
+MASTER    LightGBM               0.412       0.539    +0.127  1111 AL+CAT+EK+AA        261
+MASTER    RandomForest           0.343       0.498    +0.155         1010 AL+EK        112
+MASTER    Stacking               0.396       0.532    +0.136  1111 AL+CAT+EK+AA        710
+KANSER    XGBoost                0.683       0.708    +0.025  1111 AL+CAT+EK+AA        104
+KANSER    LightGBM               0.663       0.714    +0.051  1111 AL+CAT+EK+AA         70
+KANSER    RandomForest           0.702       0.672    -0.030        0110 CAT+EK        163
+KANSER    Stacking               0.682       0.690    +0.008  1111 AL+CAT+EK+AA        911
+PAH       XGBoost                0.116       0.406    +0.290     1110 AL+CAT+EK        105
+PAH       LightGBM               0.164       0.413    +0.249  1111 AL+CAT+EK+AA         72
+PAH       RandomForest           0.204       0.145    -0.059         0011 EK+AA        154
+PAH       Stacking               0.000       0.401    +0.401  1111 AL+CAT+EK+AA        939
+CFTR      XGBoost                0.577       0.530    -0.047      1011 AL+EK+AA         69
+CFTR      LightGBM               0.571       0.588    +0.017      1011 AL+EK+AA         28
+CFTR      RandomForest           0.718       0.301    -0.417            0001 AA        187
+CFTR      Stacking               0.610       0.535    -0.075      1011 AL+EK+AA       1013
+
+  Not: tablo2 farkli bir on isleme (doldurmali) ve farkli fold bolmesiyle
+       uretilmisti; fark tek basina nedensel kanit degil, yon gostergesidir.
+
+PANEL BASINA ONERI
+--------------------------------------------------------------------------------------------------------
+  MASTER   -> LightGBM       maske 1111 (AL+CAT+EK+AA)  MCC=0.539  F1=0.881  AUPRC=0.922
+              tablo3'teki secim: Stacking -> DEGISTI
+  KANSER   -> LightGBM       maske 1111 (AL+CAT+EK+AA)  MCC=0.714  F1=0.912  AUPRC=0.942
+              tablo3'teki secim: RandomForest -> DEGISTI
+  PAH      -> LightGBM       maske 1111 (AL+CAT+EK+AA)  MCC=0.413  F1=0.918  AUPRC=0.941
+              tablo3'teki secim: RandomForest -> DEGISTI
+  CFTR     -> LightGBM       maske 1011 (AL+EK+AA)  MCC=0.588  F1=0.930  AUPRC=0.969
+              tablo3'teki secim: RandomForest -> DEGISTI
+
+========================================================================================================

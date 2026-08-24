@@ -1,1 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
 
+# Notebook
+.ipynb_checkpoints/
+
+# Model egitim ciktilari / loglar
+catboost_info/
+**/testler/_*.log
+
+# Isletim sistemi
+.DS_Store
+Thumbs.db
