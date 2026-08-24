@@ -10,18 +10,11 @@ eden model geliştirmek.
 
 ```
 genvision/
-├── data/
-│   ├── raw/                                   Ham veri
-│   ├── processed/                             İşlenmiş veri
-│   └── sources/                               Kişi bazlı çalışma alanları
-│       ├── berat/kaynaklar.md
-│       ├── beyza/kaynaklar.md
-│       ├── melike/kaynaklar.md
-│       └── ismail/
-│           ├── kaynaklar.md
-│           └── modellerin_denenmesi/          ← 4×4 bit permütasyon çalışması
-├── notebooks/                                 Jupyter defterleri
-└── src/                                       Ortak kaynak kod
+└── data/
+    └── sources/
+        └── ismail/
+            ├── kaynaklar.md
+            └── modellerin_denenmesi/          ← 4×4 bit permütasyon çalışması
 ```
 
 ---
