@@ -94,6 +94,7 @@ def main():
             "kinds": list(r["kinds"]), "aa": r["aa"], "sabit_at": r["sabit_at"],
             "hp": r.get("hp"),
             "takviye": bool(r.get("takviye")),
+            "transduktif": bool(r.get("transduktif")),
             "features": list(X.columns),
             "threshold": round(float(thr), 3),
             "threshold_band": [round(band[0], 3), round(band[1], 3)],

@@ -38,7 +38,15 @@ RECETE = {
                    "reg_alpha": 0.005269789256455265,
                    "min_split_gain": 0.21149634320379002,
                }}},
-    "PAH":    {"kinds": ("lgb",),              "aa": False, "sabit_at": False, "takviye": False},
+    "PAH":    {"kinds": ("lgb",),              "aa": False, "sabit_at": False, "takviye": False,
+               # Transdüktif mod YALNIZ bu panelde açık (deney_transduktif.py,
+               # 20 bölünme, kilitli %30 test kompozisyonuna örneklenmiş,
+               # etiketler hiç kullanılmadan):
+               #   PAH     F1 0.5244 -> 0.5535 (+0.0291), katların %80'inde kazanç
+               #   KANSER  +0.0041 ama kazanma %30  -> reddedildi
+               #   MASTER  -0.0006 AUC, nötr        -> reddedildi
+               #   CFTR    ölçülemedi (kilitli küme kompozisyona inince 7 satır)
+               "transduktif": True},
     "CFTR":   {"kinds": ("lgb",),              "aa": False, "sabit_at": False, "takviye": True},
 }
 

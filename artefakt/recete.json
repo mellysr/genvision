@@ -346,7 +346,8 @@
     "train_prior": 0.7332,
     "test_prior": 0.1429,
     "n_train": 2931,
-    "n_features": 313
+    "n_features": 313,
+    "transduktif": false
   },
   "KANSER": {
     "kinds": [
@@ -696,7 +697,8 @@
     "train_prior": 0.6907,
     "test_prior": 0.1667,
     "n_train": 388,
-    "n_features": 301
+    "n_features": 301,
+    "transduktif": false
   },
   "PAH": {
     "kinds": [
@@ -1081,7 +1083,8 @@
     "train_prior": 0.8333,
     "test_prior": 0.2857,
     "n_train": 372,
-    "n_features": 351
+    "n_features": 351,
+    "transduktif": true
   },
   "CFTR": {
     "kinds": [
@@ -1466,7 +1469,8 @@
     "train_prior": 0.8108,
     "test_prior": 0.1667,
     "n_train": 111,
-    "n_features": 351
+    "n_features": 351,
+    "transduktif": false
   },
   "_meta": {
     "seeds": [

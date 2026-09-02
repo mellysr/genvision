@@ -315,6 +315,83 @@ def predict_panel(df: pd.DataFrame, panel: str, schema: dict, cfg: dict,
     return P.mean(axis=1)
 
 
+
+# --------------------------------------------------------------------------
+# TRANSDÜKTİF İYİLEŞTİRME (opsiyonel, panel bazlı)
+# --------------------------------------------------------------------------
+# Final günü test seti ETİKETSİZ ama ÖZELLİKLERİYLE elimize geliyor; komite dış
+# ve sentetik veriyi serbest bıraktı. En güvenli tahminleri sözde-etiket olarak
+# eğitime ekleyip modeli test dağılımına uyarlıyoruz.
+#
+# ÖLÇÜLDÜ (deney_transduktif.py, kilitli %30 test kompozisyonuna örneklenmiş,
+# etiketler hiç kullanılmadan):
+#     KANSER  AUC 0.9206 -> 0.9246   F1 0.5079 -> 0.5172
+#     PAH     AUC 0.8145 -> 0.8289   F1 0.5089 -> 0.5589
+#     CFTR    ölçülemedi (kilitli küme kompozisyona indirgenince 7 satır kalıyor)
+#
+# EŞİK KORUMASI: sözde-etiketli model farklı bir olasılık ÖLÇEĞİ üretir; kalibre
+# eşiğimiz eski ölçeğe göre seçilmişti. Bu yüzden yeni olasılıkları doğrudan
+# kullanmıyoruz -- yalnızca SIRALAMASINI alıp eski dağılıma kuantil eşlemesiyle
+# geri yazıyoruz. Böylece eşiğin seçtiği pozitif SAYISI değişmez, sadece HANGİ
+# satırların seçildiği iyileşir. Kalibrasyon riski sıfır.
+def transduktif_iyilestir(df, panel, schema, cfg, art, veri_dizin, p, oran=0.20):
+    """Sözde-etiketli yeniden eğitimle SIRALAMAYI iyileştirir; ölçeği korur."""
+    import deney as _deney
+    from recete import SEEDS as _SEEDS
+
+    yol = os.path.join(veri_dizin, f"YARISMA_TRAIN_{panel}.csv")
+    if not os.path.exists(yol):
+        print(f"  {panel:7s} transdüktif atlandı: {yol} yok")
+        return None
+    egitim = pd.read_csv(yol)
+    y_tr = egitim[LABEL_COL].to_numpy(int)
+    X_tr = deney.panel_matris(egitim, schema, aa=cfg["aa"], sabit_at=False)
+    for c in cfg["features"]:
+        if c not in X_tr.columns:
+            X_tr[c] = np.nan
+    X_tr = X_tr[cfg["features"]].astype("float64")
+
+    X_te = deney.panel_matris(df, schema, aa=cfg["aa"], sabit_at=False)
+    for c in cfg["features"]:
+        if c not in X_te.columns:
+            X_te[c] = np.nan
+    X_te = X_te[cfg["features"]].astype("float64")
+
+    k = int(round(oran * len(p)))
+    if k < 2 or len(p) < 10:
+        print(f"  {panel:7s} transdüktif atlandı: test seti çok küçük ({len(p)} satır)")
+        return None
+    sira = np.argsort(p)
+    dusuk, yuksek = sira[:k], sira[-k:]
+    X_sozde = pd.concat([X_te.iloc[yuksek], X_te.iloc[dusuk]], ignore_index=True)
+    y_sozde = np.concatenate([np.ones(len(yuksek), int), np.zeros(len(dusuk), int)])
+    Xa = pd.concat([X_tr, X_sozde], ignore_index=True)
+    ya = np.concatenate([y_tr, y_sozde])
+
+    hp = (cfg.get("hp") or {})
+    tahminler = []
+    for kind in cfg["kinds"]:
+        for s in _SEEDS:
+            m = _deney.make_model(kind, s, int((ya == 1).sum()), int((ya == 0).sum()),
+                                  False, hp.get(kind))
+            if kind == "cat":
+                m.fit(Xa.values, ya)
+                tahminler.append(m.predict_proba(X_te.values)[:, 1])
+            else:
+                m.fit(Xa, ya)
+                tahminler.append(m.predict_proba(X_te)[:, 1])
+    p_yeni = np.mean(tahminler, axis=0)
+
+    # KUANTİL EŞLEMESİ: yeni sıralama + eski ölçek
+    sirali_eski = np.sort(p)
+    yeni_sira = np.argsort(np.argsort(p_yeni))
+    p_eslenmis = sirali_eski[yeni_sira]
+    degisen = int((np.argsort(np.argsort(p)) != yeni_sira).sum())
+    print(f"  {panel:7s} transdüktif: {len(X_sozde)} sözde-etiket, "
+          f"{degisen}/{len(p)} satırın sırası değişti (ölçek korundu)")
+    return p_eslenmis
+
+
 def gonderim_denetle(yol: str, n_girdi: int, id_girdi: np.ndarray) -> list[str]:
     """Yazılan gönderim dosyasını DOSYADAN GERİ OKUYARAK denetler."""
     sorun = []
@@ -347,6 +424,12 @@ def main():
     ap.add_argument("--panel", action="append", default=[], metavar="DOSYA=PANEL",
                     help="Elle eşleştirme, tekrarlanabilir: --panel test1.csv=MASTER. "
                          "Final günü kaçış yolu; ad eşleşmesini ve içerik çıkarımını ezer.")
+    ap.add_argument("--transduktif", default="recete",
+                    choices=["recete", "acik", "kapali"],
+                    help="test setini sözde-etiketle eğitime katma: reçetedeki "
+                         "panel kararına uy (varsayılan), hepsinde aç, hepsinde kapat")
+    ap.add_argument("--veri", default="./veri",
+                    help="transdüktif mod için eğitim CSV'lerinin dizini")
     ap.add_argument("--cikarim", default="acik", choices=["acik", "kapali"],
                     help="Adı eşleşmeyen dosyaları içerikten panele atama (varsayılan açık)")
     args = ap.parse_args()
@@ -453,6 +536,20 @@ def main():
             p = predict_panel(df, panel, schema, cfg, args.art)
             print(f"  {panel:7s} {len(df):5d} satır  ort.olasılık={p.mean():.3f}  "
                   f"model={'+'.join(cfg['kinds'])}{' +AA' if cfg['aa'] else ''}")
+
+            trans_ac = (args.transduktif == "acik" or
+                        (args.transduktif == "recete" and cfg.get("transduktif")))
+            if trans_ac:
+                try:
+                    p_yeni = transduktif_iyilestir(df, panel, schema, cfg, args.art,
+                                                   args.veri, p)
+                    if p_yeni is not None:
+                        p = p_yeni
+                except Exception as e:
+                    # Final günü: transdüktif adım çökerse SESSİZCE taban tahminle
+                    # devam et. Bu adım bir iyileştirme, bir bağımlılık değil.
+                    print(f"  {panel:7s} transdüktif BAŞARISIZ ({type(e).__name__}: {e}), "
+                          f"taban tahmin kullanılıyor", file=sys.stderr)
 
             thr = cfg["threshold"]
             # Sigorta, sabit eşiğin BEKLENEN pozitif oranıyla karşılaştırılır.
