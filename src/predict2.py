@@ -1,0 +1,379 @@
+"""
+KanserGen - FİNAL GÜNÜ TAHMİN SCRIPTİ (panel-bazlı reçeteli, sertleştirilmiş sürüm).
+
+    python predict2.py --test ./test --art ./artefakt --out ./gonderim
+
+./test içine yarışma test dosyaları konur; dosya adında MASTER / KANSER / PAH /
+CFTR geçmesi yeterli. Eğitim yapılmaz, saniyeler sürer.
+
+Üretilenler (./gonderim):
+    tahmin_<PANEL>.csv    ->  Variant_ID, Label   (Label = 0/1 İKİLİ etiket)
+    tahmin_HEPSI.csv
+    tahmin_kontrol.txt
+
+--strateji:
+    auto  (varsayılan) sabit eşiği uygular; ürettiği pozitif oran beklenen bandın
+          dışına çıkarsa oran tabanlı eşiğe döner (kalibrasyon kayması sigortası).
+    fixed sabit olasılık eşiği
+    rate  oran tabanlı eşik
+
+NOT: eski predict.py'daki "paneller arası olasılık havuzlama" burada YOK.
+O adım "aynı Variant_ID = aynı özellik vektörü" varsayıyordu; ölçüm bunun yanlış
+olduğunu gösterdi (aynı ID'nin özellikleri yalnızca %39-45 eşleşiyor).
+
+--------------------------------------------------------------------------------
+SERTLEŞTİRME (final_senaryo_testleri.py ile ÖLÇÜLDÜ — 28 senaryo)
+--------------------------------------------------------------------------------
+Senaryo takımı, sertleştirmeden önceki sürümde final günü scripti tamamen
+durduran DÖRT çökme buldu. Hepsi burada kapatıldı:
+
+  1. Ayraç ';' olan CSV (Excel/TR yereli)      -> KeyError: 'Variant_ID'
+  2. ID kolonu 'variant_id' / 'VariantID'      -> KeyError: 'Variant_ID'
+  3. Ondalık ayracı virgül ('0,0123')          -> ParserError (ya da SESSİZCE
+                                                  tüm sayısal kolonlar NaN)
+  4. 0 satırlık (yalnız başlık) dosya          -> ValueError: non empty
+
+Ayrıca davranışsal iki değişiklik:
+  5. PANEL İZOLASYONU: bir panel çökerse diğer üçünün gönderimi YİNE ÜRETİLİR.
+     Eski sürümde tek panelin hatası dört panelin gönderimini birden götürüyordu
+     (ör. bir model dosyası eksikse hiçbir çıktı oluşmuyordu). Script sonunda
+     çıkış kodu 2 ile ve yüksek sesle biter — sessiz eksik gönderim yok.
+  6. GÖNDERİM DENETİMİ: "Label sadece 0/1 olmalı" artık bir hatırlatma değil,
+     yazılan dosya üzerinde çalıştırılan bir DENETİM. Kolon adları, satır
+     sayısı, ID eşleşmesi ve 0/1 kısıtı dosyadan geri okunarak sınanır.
+"""
+from __future__ import annotations
+import argparse, glob, io, os, re, sys, traceback
+
+import joblib
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import deney
+from kansergen_core import PANELS, TEST_COMP, ID_COL, LABEL_COL, load_json
+from prior_tahmini import acc_prior
+
+# Sabit eşiğin ürettiği pozitif oran, BEKLENEN pozitif oranın bu katları dışına
+# çıkarsa 'auto' modu oran tabanlı eşiğe döner.
+#
+# Değerler taramayla seçildi (simulasyon_final.py --karsilastir; logit kayması
+# -1.5..+1.5 taranarak). Dört panel ortalaması:
+#     HI/LO        kaymasız   en kötü   ortalama
+#     1.80/0.55      0.618     0.553      0.578   (eski: kuyruğu korumuyor)
+#     1.40/0.70      0.617     0.571      0.583   <- seçilen
+#     1.15/0.85      0.610     0.584      0.593   (azami koruma, tepede -0.008)
+# Seçim gerekçesi: kaymasız durumdan yalnızca 0.001 ödün verip kuyruk kaybını
+# 0.018 azaltıyor. Test setinin eğitimden çok farklı davranacağından
+# şüpheleniliyorsa 1.15/0.85'e çekin -- tek satır.
+GUARD_HI, GUARD_LO = 1.4, 0.7
+
+# Ondalık virgül tespiti: kolon virgül->nokta çevrildiğinde BELİRGİN olarak
+# daha çok değer sayıya dönüşüyorsa, o kolon TR yerelli sayısaldır.
+# (Kalıp eşleştirme yerine "çevir ve say" yöntemi seçildi: kalıp yaklaşımı
+#  bilimsel gösterimi -- '8,52e-09' -- kaçırıyordu ve o kolonlar sessizce
+#  NaN'a düşüyordu. Ölçüldü: CFTR'de 84 kolon bu yüzden bozuluyordu.)
+ONDALIK_ESIK = 0.80
+
+
+# --------------------------------------------------------------------------
+# Sağlam CSV okuma — final günü dosyanın hangi yerelden geleceğini bilmiyoruz
+# --------------------------------------------------------------------------
+def _ayraci_bul(yol: str) -> str:
+    """Başlık satırındaki aday ayraçları sayar; en çok geçeni seçer.
+
+    sep=None + engine='python' ile sniff etmek yerine bunu yapıyoruz: sniffer
+    351 kolonluk geniş dosyalarda tırnak/virgül karışımında yanılabiliyor,
+    burada başlık satırı zaten ayraç dışında noktalama içermiyor.
+    """
+    with open(yol, "r", encoding="utf-8-sig", errors="replace") as f:
+        basik = f.readline()
+    adaylar = {",": basik.count(","), ";": basik.count(";"),
+               "\t": basik.count("\t"), "|": basik.count("|")}
+    en_iyi = max(adaylar, key=adaylar.get)
+    return en_iyi if adaylar[en_iyi] > 0 else ","
+
+
+def _tr_sayiya_cevir(seri: pd.Series) -> pd.Series:
+    """TR yerelli sayı metnini sayıya çevirir. '1.234,56'->1234.56, '8,5e-09'->8.5e-09.
+
+    Nokta yalnızca virgül DE İÇEREN değerlerden silinir (binlik ayracı); virgülsüz
+    değerler zaten ABD biçimindedir ve dokunulmaz.
+    """
+    t = seri.astype(str).str.strip()
+    virgullu = t.str.contains(",", na=False)
+    t = t.where(~virgullu,
+                t.str.replace(".", "", regex=False).str.replace(",", ".", regex=False))
+    return pd.to_numeric(t, errors="coerce")
+
+
+def _ondalik_virgul_duzelt(df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    """'0,0123' / '8,52e-09' biçimli metin kolonlarını sayısala çevirir.
+
+    NEDEN KRİTİK: core.encode sayısal kolonlarda pd.to_numeric(errors='coerce')
+    kullanıyor. Düzeltilmezse TR yerelli bir dosyada 334 AL_ kolonunun tamamı
+    SESSİZCE NaN'a düşer -- script çökmez, sadece tahminler çöpe döner. Sessiz
+    bozulma, çökmekten daha tehlikelidir.
+
+    Metin (kategorik) kolonlar korunur: onlarda çeviri hiç sayı üretmediği için
+    koşul sağlanmaz.
+    """
+    duzeltilen = 0
+    for kolon in df.columns:
+        if kolon == ID_COL or df[kolon].dtype != object:
+            continue
+        ham = df[kolon]
+        dolu = int(ham.notna().sum())
+        if dolu == 0:
+            continue
+        dogrudan = int(pd.to_numeric(ham, errors="coerce").notna().sum())
+        cevrilmis = _tr_sayiya_cevir(ham)
+        kazanc = int(cevrilmis.notna().sum())
+        if kazanc > dogrudan and kazanc >= ONDALIK_ESIK * dolu:
+            df[kolon] = cevrilmis
+            duzeltilen += 1
+    return df, duzeltilen
+
+
+def _id_kolonunu_bul(df: pd.DataFrame) -> str:
+    """'Variant_ID' kolonunu ada bakmadan (boşluk/alt çizgi/büyük harf toleranslı) bulur."""
+    def sadelestir(ad: str) -> str:
+        return re.sub(r"[^a-z0-9]", "", str(ad).lower())
+
+    hedef = sadelestir(ID_COL)
+    for kolon in df.columns:
+        if sadelestir(kolon) == hedef:
+            return kolon
+    raise ValueError(
+        f"'{ID_COL}' kolonu bulunamadı. Dosyadaki ilk kolonlar: "
+        f"{list(df.columns)[:5]}. Gönderim ID kolonu olmadan üretilemez; "
+        f"sıra numarası uydurmak yanlış eşleşmeye yol açar.")
+
+
+def guvenli_oku(yol: str) -> tuple[pd.DataFrame, list[str]]:
+    """Test CSV'sini yerelden bağımsız okur. (df, notlar) döndürür."""
+    notlar = []
+    ayrac = _ayraci_bul(yol)
+    if ayrac != ",":
+        notlar.append(f"ayraç '{ayrac}' olarak algılandı")
+    df = pd.read_csv(yol, sep=ayrac, encoding="utf-8-sig")
+    df, n_ond = _ondalik_virgul_duzelt(df)
+    if n_ond:
+        notlar.append(f"{n_ond} kolonda ondalık virgül düzeltildi")
+    id_kolon = _id_kolonunu_bul(df)
+    if id_kolon != ID_COL:
+        notlar.append(f"ID kolonu '{id_kolon}' -> '{ID_COL}' olarak eşlendi")
+        df = df.rename(columns={id_kolon: ID_COL})
+    if df[ID_COL].isna().any():
+        notlar.append(f"UYARI: {int(df[ID_COL].isna().sum())} satırda Variant_ID boş")
+    if df[ID_COL].duplicated().any():
+        notlar.append(f"UYARI: {int(df[ID_COL].duplicated().sum())} tekrarlı Variant_ID "
+                      f"(çıktıda aynen korunuyor)")
+    return df, notlar
+
+
+def find_test_files(test_dir: str) -> dict[str, str]:
+    found = {}
+    for f in sorted(glob.glob(os.path.join(test_dir, "*.csv"))):
+        up = os.path.basename(f).upper()
+        # Kendi gönderim dosyalarımızı yanlışlıkla girdi sanmayalım
+        if up.startswith("TAHMIN_"):
+            continue
+        for p in PANELS:
+            if p in up and p not in found:
+                found[p] = f
+    return found
+
+
+def predict_panel(df: pd.DataFrame, panel: str, schema: dict, cfg: dict,
+                  art: str) -> np.ndarray:
+    """Reçeteye göre matrisi kurar, kayıtlı tüm modellerin ortalamasını döndürür."""
+    X = deney.panel_matris(df, schema, aa=cfg["aa"], sabit_at=False)
+    # Eğitimdeki kolon listesine BİREBİR hizala: eksik kolon NaN, fazlası atılır,
+    # sıra korunur. (sabit_at eğitimde uygulandıysa liste zaten kısalmıştır.)
+    for c in cfg["features"]:
+        if c not in X.columns:
+            X[c] = np.nan
+    X = X[cfg["features"]].astype("float64")
+
+    yollar = sorted(glob.glob(os.path.join(art, f"model_{panel}_*.joblib")))
+    if not yollar:
+        raise FileNotFoundError(f"{panel} için model bulunamadı: {art}")
+    bekleniyor = len(cfg["kinds"]) * 3          # 3 tohum (recete._meta.seeds)
+    if len(yollar) != bekleniyor:
+        print(f"  UYARI: {panel} için {len(yollar)} model dosyası var, "
+              f"{bekleniyor} bekleniyordu — ensemble eksik!")
+    P = np.zeros((len(df), len(yollar)))
+    for i, yol in enumerate(yollar):
+        m = joblib.load(yol)
+        P[:, i] = (m.predict_proba(X.values)[:, 1] if "_cat_" in os.path.basename(yol)
+                   else m.predict_proba(X)[:, 1])
+    return P.mean(axis=1)
+
+
+def gonderim_denetle(yol: str, n_girdi: int, id_girdi: np.ndarray) -> list[str]:
+    """Yazılan gönderim dosyasını DOSYADAN GERİ OKUYARAK denetler."""
+    sorun = []
+    if not os.path.exists(yol):
+        return [f"{os.path.basename(yol)} yazılamadı"]
+    t = pd.read_csv(yol)
+    if list(t.columns) != [ID_COL, LABEL_COL]:
+        sorun.append(f"kolonlar {list(t.columns)} (beklenen [{ID_COL}, {LABEL_COL}])")
+    if len(t) != n_girdi:
+        sorun.append(f"{len(t)} satır (girdi {n_girdi})")
+    if LABEL_COL in t.columns:
+        if t[LABEL_COL].isna().any():
+            sorun.append("Label'da boş hücre var")
+        else:
+            disari = set(pd.unique(t[LABEL_COL])) - {0, 1}
+            if disari:
+                sorun.append(f"Label'da 0/1 dışı değer: {sorted(disari)[:3]}")
+    if ID_COL in t.columns and len(t) == n_girdi:
+        if not np.array_equal(t[ID_COL].astype(str).to_numpy(), id_girdi.astype(str)):
+            sorun.append("Variant_ID sırası/değeri girdiyle uyuşmuyor")
+    return sorun
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--test", default="./test")
+    ap.add_argument("--art", default="./artefakt")
+    ap.add_argument("--out", default="./gonderim")
+    ap.add_argument("--strateji", default="auto", choices=["auto", "fixed", "rate"])
+    args = ap.parse_args()
+    os.makedirs(args.out, exist_ok=True)
+
+    schema = load_json(os.path.join(args.art, "schema.json"))
+    RC = load_json(os.path.join(args.art, "recete.json"))
+    files = find_test_files(args.test)
+    if not files:
+        sys.exit(f"HATA: {args.test} içinde test dosyası bulunamadı.")
+    print("Bulunan test dosyaları:", {k: os.path.basename(v) for k, v in files.items()})
+    eksik_panel = [p for p in PANELS if p not in files]
+    if eksik_panel:
+        print(f"  !! DİKKAT: {', '.join(eksik_panel)} paneli için dosya YOK. "
+              f"Dosya adında panel adı geçtiğinden emin olun.")
+
+    lines, all_rows, hatalar, denetim_sorunlari = [], [], [], []
+    for panel, path in files.items():
+        try:
+            df, notlar = guvenli_oku(path)
+            for n in notlar:
+                print(f"  {panel:7s} okuma notu: {n}")
+
+            cfg = RC[panel]
+            if len(df) == 0:
+                # 0 satırlık dosya: çökmek yerine boş ama FORMATI DOĞRU gönderim.
+                print(f"  {panel:7s} UYARI: dosyada 0 satır var, boş gönderim yazılıyor")
+                out = pd.DataFrame({ID_COL: pd.Series(dtype=df[ID_COL].dtype),
+                                    LABEL_COL: pd.Series(dtype=int)})
+                out.to_csv(os.path.join(args.out, f"tahmin_{panel}.csv"), index=False)
+                all_rows.append(out.assign(Panel=panel))
+                lines.append(f"[{panel:7s}] n=0  (boş test dosyası)")
+                continue
+
+            p = predict_panel(df, panel, schema, cfg, args.art)
+            print(f"  {panel:7s} {len(df):5d} satır  ort.olasılık={p.mean():.3f}  "
+                  f"model={'+'.join(cfg['kinds'])}{' +AA' if cfg['aa'] else ''}")
+
+            thr = cfg["threshold"]
+            # Sigorta, sabit eşiğin BEKLENEN pozitif oranıyla karşılaştırılır.
+            # rate_target (F1-optimal seçim oranı) bambaşka bir büyüklüktür; onunla
+            # karşılaştırmak sigortayı hiçbir kayma yokken tetikliyordu.
+            exp_pos = cfg.get("expected_pos_rate", cfg["rate_target"])
+            exp_rate = cfg["rate_target"]
+            yh = (p >= thr).astype(int)
+            rate_fixed = float(yh.mean())
+            mode = "sabit"
+
+            # TEŞHİS: etiketsiz test setinden patojenik oranını tahmin et (ACC).
+            #
+            # DİKKAT -- bu sayı OLDUĞU GİBİ okunmamalı, sistematik olarak DÜŞÜK çıkar.
+            # OOF simülasyonunda tahmin hatası <=0.006 idi; ama dogrulama_holdout.py ile
+            # gerçekten görülmemiş veride ölçüldüğünde belirgin bir aşağı yanlılık çıktı:
+            #     MASTER -0.019 | KANSER -0.042 | PAH -0.079 | CFTR -0.158
+            # Sebep: ACC, TPR/FPR'yi OOF (kat) modellerinden alıyor; dağıtılan model tüm
+            # veriyle eğitildiği için daha keskin, aynı eşikte daha az pozitif üretiyor.
+            # Bu yüzden sayı bir KARAR girdisi değil, kabaca bir referanstır ve yalnızca
+            # aşırı sapmada (>0.25) dikkat çekilir. Eşiği buna göre uyarlamak zaten
+            # kazandırmıyordu (+0.004).
+            try:
+                oof = pd.read_csv(os.path.join(args.art, f"oof_{panel}.csv"))
+                pi_ham = acc_prior(oof["y"].to_numpy(int), oof["p_oof"].to_numpy(float), p)
+                pi_bek = cfg["test_prior"]
+                uyari = "  <-- sapma çok büyük, test seti beklenenden farklı olabilir" if (
+                    np.isfinite(pi_ham) and abs(pi_ham - pi_bek) > 0.25) else ""
+                print(f"           kaba prior tahmini={pi_ham:.3f} (aşağı yanlı; "
+                      f"şartname beklentisi {pi_bek:.3f}){uyari}")
+            except FileNotFoundError:
+                pass
+
+            if args.strateji == "rate" or (
+                args.strateji == "auto"
+                and (rate_fixed > GUARD_HI * exp_pos or rate_fixed < GUARD_LO * exp_pos)
+            ):
+                k = max(1, int(round(exp_rate * len(p))))
+                cut = np.sort(p)[::-1][k - 1]
+                yh = (p >= cut).astype(int)
+                mode = (f"oran (%{100*exp_rate:.0f}) — sabit eşik %{100*rate_fixed:.0f} "
+                        f"pozitif verdi, beklenen %{100*exp_pos:.0f} idi")
+
+            out = pd.DataFrame({ID_COL: df[ID_COL].values, LABEL_COL: yh.astype(int)})
+            yol_cikti = os.path.join(args.out, f"tahmin_{panel}.csv")
+            out.to_csv(yol_cikti, index=False)
+            all_rows.append(out.assign(Panel=panel))
+
+            sorun = gonderim_denetle(yol_cikti, len(df), df[ID_COL].to_numpy())
+            if sorun:
+                denetim_sorunlari.append((panel, sorun))
+
+            beklenen = TEST_COMP[panel][0] / sum(TEST_COMP[panel])
+            line = (f"[{panel:7s}] n={len(out):5d}  patojenik={int(yh.sum()):5d} "
+                    f"(%{100*yh.mean():.1f})  şartname beklentisi ~%{100*beklenen:.0f}\n"
+                    f"          strateji={mode}\n"
+                    f"          dürüst beklenen F1={cfg['expected_f1_honest']:.3f}")
+            print(line); lines.append(line)
+
+        except Exception as e:
+            # PANEL İZOLASYONU: bu panel gitti, diğerleri gitmesin.
+            hatalar.append((panel, f"{type(e).__name__}: {e}"))
+            print(f"  !! {panel} BAŞARISIZ: {type(e).__name__}: {e}", file=sys.stderr)
+            traceback.print_exc(file=sys.stderr)
+
+    if all_rows:
+        pd.concat(all_rows, ignore_index=True).to_csv(
+            os.path.join(args.out, "tahmin_HEPSI.csv"), index=False)
+    with open(os.path.join(args.out, "tahmin_kontrol.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+        if hatalar:
+            f.write("\nBAŞARISIZ PANELLER\n")
+            for panel, m in hatalar:
+                f.write(f"  {panel}: {m}\n")
+
+    print("\nGÖNDERİM DENETİMİ")
+    print("-" * 60)
+    for panel in PANELS:
+        yol = os.path.join(args.out, f"tahmin_{panel}.csv")
+        if any(panel == p for p, _ in hatalar):
+            print(f"  {panel:7s} BAŞARISIZ")
+        elif not os.path.exists(yol):
+            print(f"  {panel:7s} dosya yok (test girdisi verilmemiş)")
+        else:
+            s = [x for p, x in denetim_sorunlari if p == panel]
+            print(f"  {panel:7s} TAMAM" if not s else f"  {panel:7s} SORUN: {s[0]}")
+
+    print(f"\nBitti. Gönderim dosyaları: {os.path.abspath(args.out)}")
+
+    if hatalar or denetim_sorunlari or eksik_panel:
+        print("\n!! BU KOŞUM TEMİZ DEĞİL:", file=sys.stderr)
+        for panel, m in hatalar:
+            print(f"   {panel}: {m}", file=sys.stderr)
+        for panel, s in denetim_sorunlari:
+            print(f"   {panel}: {'; '.join(s)}", file=sys.stderr)
+        for panel in eksik_panel:
+            print(f"   {panel}: test dosyası bulunamadı", file=sys.stderr)
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

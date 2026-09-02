@@ -1,18 +1,11 @@
-# Python
 __pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
-env/
-
-# Notebook
-.ipynb_checkpoints/
-
-# Model egitim ciktilari / loglar
+*.pyc
 catboost_info/
-**/testler/_*.log
-
-# Isletim sistemi
-.DS_Store
-Thumbs.db
+# senaryo testlerinin ürettiği geçici test/çıktı dizinleri (yerelde ~65 MB)
+senaryo/
+gonderim/
+gonderim_*/
+test/
+# optuna çalışma kaydı (yeniden üretilebilir)
+*.db
+optuna_kosum.log

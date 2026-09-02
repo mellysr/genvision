@@ -82,3 +82,30 @@ Yöntem, hiperparametre gerekçeleri, tam sonuç matrisleri ve çalıştırma ta
 | [`data/sources/ismail/modellerin_denenmesi/testler/`](data/sources/ismail/modellerin_denenmesi/testler/) | 16 rapor (`.txt`) + 16 makine okunur sonuç (`.json`) |
 | [`data/sources/ismail/modellerin_denenmesi/train_sets/`](data/sources/ismail/modellerin_denenmesi/train_sets/) | Eğitim CSV'leri (4 panel) |
 | [`data/sources/ismail/modellerin_denenmesi/tablo/`](data/sources/ismail/modellerin_denenmesi/tablo/) | Önceki çalışmanın tabloları (tablo1/2/3) |
+
+---
+
+## Üretim hattı (final günü çalıştırılacak sistem)
+
+> `uretim-hatti` dalıyla eklendi. Yukarıdaki `modellerin_denenmesi/` bir
+> **ablasyon çalışmasıdır**; aşağıdaki hat ise final günü gönderimi üreten
+> sistemdir. İkisi aynı eğitim CSV'lerini kullanır (md5 birebir aynı).
+
+```bash
+python3 src/predict2.py --test ./test --art ./artefakt --out ./gonderim
+```
+
+| Yol | İçerik |
+|---|---|
+| `src/` | Üretim kodu: `predict2.py` (tahmin), `train2.py` (eğitim), `recete.py` (panel reçeteleri), teşhis scriptleri |
+| `artefakt/` | Eğitilmiş 24 model + şema + reçete + OOF olasılıkları |
+| `docs/FINAL_STRATEJI.md` | Şartname uyum denetimi, ölçülmüş kararlar, finale kadar yapılacaklar |
+| `docs/GITHUB_DENETIMI.md` | Bu deponun eksik/fazla denetimi ve iş listesi |
+| `docs/KANSERGEN_DEVIR.md` | Sistemin tam devir dokümanı (her sayı ölçülmüştür) |
+
+**Beyan edilecek skor: panel ortalaması F1 = 0.609** (iç içe protokol; bağımsız
+holdout 0.611 ile doğrulandı). `modellerin_denenmesi/` tablolarındaki 0.88–0.93
+aralığı **eğitim dağılımında, eşik 0.50** ile ölçülmüştür ve yarışma metriği
+değildir — ayrıntı: `docs/GITHUB_DENETIMI.md` §2.
+
+**Final günü öncesi:** `python3 src/final_senaryo_testleri.py` → 28/28 geçmeli.
