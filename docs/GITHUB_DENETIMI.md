@@ -73,6 +73,50 @@ eşik 0.50 — yarışma metriği DEĞİL" ibaresi; beyan edilecek tek sayı **0
 
 ---
 
+## 2b. ÖLÇÜM: depodaki hat final günü ne alırdı?
+
+`depo_karsilastirma.py` deponun hattını birebir yeniden kuruyor (aynı özellikler,
+aynı panel maskeleri, fold-içi ordinal kodlama, doldurma yok, depo betiklerindeki
+LightGBM parametreleri) ve **iki hattı aynı terazide** ölçüyor: 5 kat × 3 tohum,
+metrik test kompozisyonuna taşınmış patojenik F1.
+
+| Panel | DEPO @0.50 | DEPO eşik kalibre | DEPO AUC | BİZ @0.50 | BİZ kalibre | BİZ AUC |
+|---|---:|---:|---:|---:|---:|---:|
+| MASTER | 0.430 | 0.519 | 0.849 | 0.403 | 0.522 | 0.859 |
+| KANSER | 0.600 | 0.657 | 0.910 | 0.604 | 0.664 | 0.915 |
+| PAH | 0.567 | 0.569 | 0.779 | 0.511 | 0.627 | 0.780 |
+| CFTR | 0.378 | 0.554 | 0.882 | 0.657 | 0.624 | 0.935 |
+| **ORTALAMA** | **0.494** | **0.575** | 0.855 | 0.544 | **0.609** | 0.872 |
+
+**Ayrıştırma — fark nereden geliyor:**
+
+| Aşama | Panel ort. F1 | Katkı |
+|---|---:|---:|
+| Deponun bugünkü hâli (eşik 0.50) | 0.494 | — |
+| Deponun hattı + eşik kalibrasyonu | 0.575 | **+0.081** |
+| Bizim üretim hattımız | 0.609 | +0.035 |
+
+Yani depo ile aramızdaki 0.115'lik farkın **%70'i eşik**, %30'u model/reçete.
+Eşik bir saatlik iştir; asıl mesele o değil.
+
+**Asıl mesele şu:** yukarıdaki 0.494 bile, *biri oturup eksik tahmin kodunu
+yazarsa* alınacak sayıdır. Deponun bugünkü hâli **hiçbir gönderim üretmiyor** —
+eğitilmiş model yok, eşik yok, `tahmin_<PANEL>.csv` yazan script yok. Final günü
+"depoyu klonla ve çalıştır" senaryosunun karşılığı sıfırdır. `uretim-hatti`
+dalı (PR #1) tam olarak bu boşluğu kapatıyor.
+
+**Panel notları:**
+- **CFTR** deponun en zayıf noktası: 0.378 → kalibre edilince 0.554, bizde 0.657.
+  Sebep, deponun kendi README'sinde yazdığı sabit-eşik sorunu artı CFTR'de
+  MASTER takviyesinin (bizde AUC 0.868→0.935) olmaması.
+- **PAH** eşikten neredeyse hiç kazanmıyor (0.567→0.569): bu panelde eşik platosu
+  dar, kazanç modelin/özelliklerin kendisinden geliyor (bizde 0.627).
+- **AUC farkı küçük** (0.855 vs 0.872) — depodaki modeller kötü değil; sıralama
+  kalitesi yakın. Fark kararın nasıl verildiğinde.
+
+
+---
+
 ## 3. EKSİKLER (öncelik sırasıyla)
 
 ### 3.1. 🔴 Final günü çalışacak hat depoda yok
