@@ -7,6 +7,7 @@
     ],
     "aa": true,
     "sabit_at": true,
+    "hp": null,
     "takviye": false,
     "features": [
       "AL_1",
@@ -355,6 +356,20 @@
     ],
     "aa": true,
     "sabit_at": true,
+    "hp": {
+      "lgb": {
+        "class_weight": true,
+        "n_estimators": 550,
+        "learning_rate": 0.13724707675727593,
+        "num_leaves": 22,
+        "min_child_samples": 34,
+        "subsample": 0.8336296940280143,
+        "colsample_bytree": 0.2774125250552315,
+        "reg_lambda": 0.0382820600137762,
+        "reg_alpha": 0.005269789256455265,
+        "min_split_gain": 0.21149634320379002
+      }
+    },
     "takviye": false,
     "features": [
       "AL_1",
@@ -659,24 +674,24 @@
       "AAX_ozel_kazanim",
       "AAX_yuk_ters"
     ],
-    "threshold": 0.755,
+    "threshold": 0.75,
     "threshold_band": [
-      0.63,
-      0.935
+      0.6,
+      0.925
     ],
     "rate_target": 0.27,
-    "expected_pos_rate": 0.2838,
-    "expected_f1_reported": 0.6775,
-    "expected_f1_honest": 0.6643,
-    "expected_f1_honest_sd": 0.0908,
-    "optimism": 0.0132,
-    "expected_f1_rate": 0.6656,
+    "expected_pos_rate": 0.267,
+    "expected_f1_reported": 0.6897,
+    "expected_f1_honest": 0.6806,
+    "expected_f1_honest_sd": 0.0935,
+    "optimism": 0.0091,
+    "expected_f1_rate": 0.6723,
     "expected_f1_ci90": [
-      0.638,
-      0.7166
+      0.6515,
+      0.7317
     ],
-    "roc_auc_oof": 0.915,
-    "pr_auc_oof": 0.9374,
+    "roc_auc_oof": 0.9166,
+    "pr_auc_oof": 0.9393,
     "fp_weight": 11.167,
     "train_prior": 0.6907,
     "test_prior": 0.1667,
@@ -689,6 +704,7 @@
     ],
     "aa": false,
     "sabit_at": false,
+    "hp": null,
     "takviye": false,
     "features": [
       "AL_1",
@@ -1073,6 +1089,7 @@
     ],
     "aa": false,
     "sabit_at": false,
+    "hp": null,
     "takviye": true,
     "features": [
       "AL_1",
@@ -1457,7 +1474,7 @@
       21,
       42
     ],
-    "panel_mean_f1_honest": 0.6093,
-    "panel_mean_f1_reported": 0.6375
+    "panel_mean_f1_honest": 0.6134,
+    "panel_mean_f1_reported": 0.6405
   }
 }

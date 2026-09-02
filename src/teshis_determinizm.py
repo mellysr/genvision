@@ -54,7 +54,10 @@ def oof_tekrar(panel, frames, schema):
         ids = df[core.ID_COL].to_numpy()
         kos = lambda: oof_takviyeli(X, y, ids, XM, yM, idM, "temiz")
     else:
-        kos = lambda: deney.oof_proba(X, y, r["kinds"])
+        # DİKKAT: hp (Optuna ile kabul edilen panel parametreleri) buraya da
+        # geçmeli. Aksi hâlde determinizm denetimi, DAĞITILAN modelden farklı bir
+        # modeli sınar -- KANSER'de eşik 0.75 yerine 0.755 çıkıyordu.
+        kos = lambda: deney.oof_proba(X, y, r["kinds"], hp=r.get("hp"))
 
     p1, p2 = kos(), kos()
     t1 = core.pick_threshold(y, p1, w)[0]

@@ -219,6 +219,27 @@ def panel_cikar(dosyalar: list[str], imza: dict) -> dict[str, tuple[str, float]]
     from scipy.optimize import linear_sum_assignment
 
     paneller = [p for p in PANELS if p in imza]
+
+    # Panel dosyası OLMAYAN dosyaları (okubeni.csv, örnek_gonderim.csv ...) ayıkla:
+    # şema kolonlarıyla örtüşmesi %50'nin altındaysa aday değildir. Aksi hâlde
+    # Macar ataması onu da bir panele atamak zorunda kalır.
+    ref = list(imza[paneller[0]]["kolon_eksik"].keys())
+    adaylar, elenen = [], []
+    for yol in dosyalar:
+        try:
+            basiklar = set(pd.read_csv(yol, nrows=0, sep=_ayraci_bul(yol),
+                                       encoding="utf-8-sig").columns)
+        except Exception:
+            basiklar = set()
+        ortusme = len(basiklar & set(ref)) / max(len(ref), 1)
+        (adaylar if ortusme >= 0.50 else elenen).append((yol, ortusme))
+    for yol, o in elenen:
+        print(f"  ({os.path.basename(yol)}: şema örtüşmesi %{100*o:.0f} — panel "
+              f"dosyası değil, atlandı)")
+    dosyalar = [y for y, _ in adaylar]
+    if not dosyalar:
+        return {}
+
     D = np.zeros((len(dosyalar), len(paneller)))
     for i, yol in enumerate(dosyalar):
         try:

@@ -75,9 +75,9 @@ def main():
             XM = XM.reindex(columns=X.columns)
             p = oof_takviyeli(X, y, df[core.ID_COL].to_numpy(), XM,
                               dm[core.LABEL_COL].to_numpy(int),
-                              dm[core.ID_COL].to_numpy(), "temiz")
+                              dm[core.ID_COL].to_numpy(), "temiz", r.get("hp"))
         else:
-            p = deney.oof_proba(X, y, r["kinds"])
+            p = deney.oof_proba(X, y, r["kinds"], hp=r.get("hp"))
         thr, exp_f1, band = core.pick_threshold(y, p, w)
         q, exp_f1_rate = core.pick_rate(y, p, panel)
         lo, hi = core.bootstrap_ci(y, p, thr, panel)
@@ -92,6 +92,7 @@ def main():
 
         meta[panel] = {
             "kinds": list(r["kinds"]), "aa": r["aa"], "sabit_at": r["sabit_at"],
+            "hp": r.get("hp"),
             "takviye": bool(r.get("takviye")),
             "features": list(X.columns),
             "threshold": round(float(thr), 3),
@@ -131,7 +132,8 @@ def main():
         n_pos, n_neg = int((y_fit == 1).sum()), int((y_fit == 0).sum())
         for kind in r["kinds"]:
             for s in SEEDS:
-                m = deney.make_model(kind, s, n_pos, n_neg, False)
+                m = deney.make_model(kind, s, n_pos, n_neg, False,
+                                     (r.get("hp") or {}).get(kind))
                 m.fit(Xf.values if kind == "cat" else Xf, y_fit)
                 joblib.dump(m, os.path.join(args.out, f"model_{panel}_{kind}_seed{s}.joblib"))
 

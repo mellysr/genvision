@@ -271,3 +271,46 @@ python3 predict2.py --test ./test --art ./artefakt --out ./gonderim
 4. Her panelde `strateji=sabit` mi? CFTR'de "oran devreye girdi" **beklenen**
    davranıştır (holdout'ta %72 oranında tetikleniyor), panik yok.
 5. Süre 3 saniye civarı mı? (Q34: cevap süresi önemli.)
+
+---
+
+## 9. 02.09.2026 — kurulum turunda yapılanlar (Faz 0–3)
+
+### Faz 0 — final günü çıktı üretmeme riski kapatıldı
+
+| Bulgu | Eski davranış | Şimdi |
+|---|---|---|
+| `scipy==1.8.0` pini numpy 1.26 ile uyumsuz | Her koşumda uyarı; temiz makinede determinizm iddiası çürüyebilirdi | 1.11.4; determinizm denetimi yeniden koşuldu, dört panelde fark **0.000e+00**; smoke gönderimi bayt bayt aynı |
+| Dosya adında panel adı yoksa | **Hiç çıktı üretilmiyordu** | Kolon başına eksiklik profilinden panel çıkarımı (L1 + Macar ataması) — adsız dosyalarda **4/4 doğru** |
+| Elle müdahale yolu yok | — | `--panel test1.csv=MASTER` |
+| Kolon adı değişirse | Sessizce hepsi NaN, çöp tahmin | Ham dosya kolonlarına bakan denetim, %80 altında yüksek sesle durur |
+| Birleşik tek dosya | Desteklenmiyordu | `Panel` kolonlu CSV panellere bölünür |
+| Dejenere prior tahmini | "sapma çok büyük" sahte alarmı | "hesaplanamadı — yok sayın" |
+| Senaryo takımı | 28 | **32/32** |
+
+### Faz 1 — veri modellemesi: dört fikrin dördü de reddedildi
+
+`kopya_cat`, `sessiz`, `sabit_at`, `ek_etkilesim` — hiçbiri eşleştirilmiş dürüst
+protokolde kabul eşiğini geçmedi. Ayrıntı: `faz1_sonuc.json`.
+
+**Yan ürün — ölçüm tabanı (`OLCUM_TABANI.md`):** CFTR'de SIFIR bilgi taşıyan iki
+sabit kolon eklemek dürüst F1'i 0.624 → 0.779 çıkarıyor ve eski kabul kuralını
+geçiyor. Yedi bilgisiz adayın ikisi kuralı geçti. Kabul kuralına üçüncü koşul
+eklendi: **kazanç, o panelin null kontrol tabanını aşmalı.**
+
+### Faz 2 — Optuna: dört kabulden biri hayatta kaldı
+
+| Panel | Kazanç | Panelin null tabanı | Karar |
+|---|---:|---|---|
+| KANSER | +0.0355 | tohum −0.004…+0.020 | **KABUL** |
+| MASTER | +0.0066 | tohum −0.012…+0.004 | RED (panel ort. katkısı +0.0017) |
+| PAH | −0.0263 | — | RED |
+| CFTR | +0.0436 | kolon ±0.14 | RED |
+
+### Faz 3 — jüri savunması
+
+- `SIZINTI_KANITI.md` (Q19) dört katman **ölçülerek** üretiliyor.
+- `shap_analiz.py` PDR Şekil 4'ü yeniden üretiyor; PDR ile farkın nedeni ölçüldü
+  (PDR'ın %30 filtresi `AL_` bloğunun 334 kolonundan 0–1'ini bırakıyor).
+- `deney_rf.py` taşındı: PDR'ın RandomForest önerisinin elenme kanıtı.
+- `PDR_SONRASI_DEGISIKLIKLER.md`: PDR ↔ kod farkının satır satır gerekçesi.

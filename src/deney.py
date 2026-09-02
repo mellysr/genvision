@@ -76,16 +76,31 @@ def panel_matris(df: pd.DataFrame, schema: dict, *, aa: bool = False,
 # --------------------------------------------------------------------------
 # Modeller
 # --------------------------------------------------------------------------
-def make_model(kind: str, seed: int, n_pos: int, n_neg: int, class_weight: bool):
+def make_model(kind: str, seed: int, n_pos: int, n_neg: int, class_weight: bool,
+               hp: dict | None = None):
+    """hp verilirse o ailenin varsayılanlarının ÜSTÜNE yazar (Optuna sonuçları).
+
+    hp içindeki 'class_weight' anahtarı, fonksiyona geçilen class_weight
+    argümanını ezer -- arama sırasında dengeleme de aranan bir parametreydi.
+    """
+    hp = dict(hp or {})
+    if "class_weight" in hp:
+        class_weight = bool(hp.pop("class_weight"))
     if kind == "lgb":
         from lightgbm import LGBMClassifier
-        return LGBMClassifier(
+        varsayilan = dict(
             n_estimators=400, learning_rate=0.05, num_leaves=31,
             min_child_samples=10, subsample=0.8, subsample_freq=1,
             colsample_bytree=0.6, reg_lambda=1.0, random_state=seed,
             n_jobs=INNER_JOBS, verbose=-1,
             class_weight="balanced" if class_weight else None,
         )
+        varsayilan.update({k: v for k, v in hp.items()
+                           if k in ("n_estimators", "learning_rate", "num_leaves",
+                                    "min_child_samples", "subsample", "colsample_bytree",
+                                    "reg_lambda", "reg_alpha", "max_depth",
+                                    "min_split_gain")})
+        return LGBMClassifier(**varsayilan)
     if kind == "xgb":
         from xgboost import XGBClassifier
         return XGBClassifier(
@@ -106,9 +121,9 @@ def make_model(kind: str, seed: int, n_pos: int, n_neg: int, class_weight: bool)
     raise ValueError(kind)
 
 
-def _fit_predict(kind, seed, Xtr, ytr, Xte, class_weight):
+def _fit_predict(kind, seed, Xtr, ytr, Xte, class_weight, hp=None):
     n_pos, n_neg = int((ytr == 1).sum()), int((ytr == 0).sum())
-    m = make_model(kind, seed, n_pos, n_neg, class_weight)
+    m = make_model(kind, seed, n_pos, n_neg, class_weight, hp)
     if kind == "cat":
         # CatBoost NaN'ı sayısal kolonlarda doğal işler ama pandas nullable
         # tiplerinde tökezliyor; float64'e sabitle.
@@ -119,7 +134,8 @@ def _fit_predict(kind, seed, Xtr, ytr, Xte, class_weight):
 
 
 def oof_proba(X: pd.DataFrame, y: np.ndarray, kinds: tuple[str, ...],
-              seeds=SEEDS, class_weight: bool = False) -> np.ndarray:
+              seeds=SEEDS, class_weight: bool = False,
+              hp: dict | None = None) -> np.ndarray:
     """Tekrarlı CV + model ortalaması ile OOF olasılık.
 
     Katlar birbirinden bağımsız olduğu için (seed, kat) çiftleri paralel koşulur.
@@ -135,7 +151,8 @@ def oof_proba(X: pd.DataFrame, y: np.ndarray, kinds: tuple[str, ...],
 
     def _bir_kat(seed, tr, te):
         Xtr, Xte = X.iloc[tr], X.iloc[te]
-        ps = [_fit_predict(k, seed, Xtr, y[tr], Xte, class_weight) for k in kinds]
+        ps = [_fit_predict(k, seed, Xtr, y[tr], Xte, class_weight,
+                           (hp or {}).get(k)) for k in kinds]
         return te, np.mean(ps, axis=0)
 
     ciktilar = Parallel(n_jobs=OUTER_JOBS, backend="loky")(

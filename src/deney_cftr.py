@@ -30,8 +30,8 @@ PANEL = sys.argv[1] if len(sys.argv)>1 else "CFTR"
 SEEDS = (0, 1, 2)
 
 
-def oof_takviyeli(X, y, ids, XM, yM, idM, mod: str) -> np.ndarray:
-    """mod: 'yok' | 'kirli' | 'temiz'"""
+def oof_takviyeli(X, y, ids, XM, yM, idM, mod: str, hp: dict | None = None) -> np.ndarray:
+    """mod: 'yok' | 'kirli' | 'temiz'   hp: reçetedeki panel hiperparametreleri"""
     from joblib import Parallel, delayed
 
     X = X.astype("float64")
@@ -51,7 +51,8 @@ def oof_takviyeli(X, y, ids, XM, yM, idM, mod: str) -> np.ndarray:
                 tut = np.ones(len(idM), bool)      # kalkan YOK
             Xt = pd.concat([Xt, XM[tut]], ignore_index=True)
             yt = np.concatenate([yt, yM[tut]])
-        m = deney.make_model("lgb", seed, int((yt == 1).sum()), int((yt == 0).sum()), False)
+        m = deney.make_model("lgb", seed, int((yt == 1).sum()), int((yt == 0).sum()), False,
+                             (hp or {}).get("lgb"))
         m.fit(Xt, yt)
         return va, m.predict_proba(X.iloc[va])[:, 1]
 

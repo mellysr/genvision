@@ -21,7 +21,23 @@ karşılığı).
 
 RECETE = {
     "MASTER": {"kinds": ("lgb", "xgb", "cat"), "aa": True,  "sabit_at": True, "takviye": False},
-    "KANSER": {"kinds": ("lgb", "xgb", "cat"), "aa": True,  "sabit_at": True, "takviye": False},
+    "KANSER": {"kinds": ("lgb", "xgb", "cat"), "aa": True,  "sabit_at": True, "takviye": False,
+               # Optuna (optuna_arama.py, 60 deneme) — YALNIZ lgb ailesine uygulanır.
+               # Kabul: doğrulama tohumlarında (101/202/303) eşleştirilmiş kazanç
+               # +0.0355, katların %60'ında; KANSER'in tohum gürültü tabanı
+               # -0.0043..+0.0195 (null_tohum.py) -> tabanı ~1.8 kat aşıyor.
+               "hp": {"lgb": {
+                   "class_weight": True,
+                   "n_estimators": 550,
+                   "learning_rate": 0.13724707675727593,
+                   "num_leaves": 22,
+                   "min_child_samples": 34,
+                   "subsample": 0.8336296940280143,
+                   "colsample_bytree": 0.2774125250552315,
+                   "reg_lambda": 0.0382820600137762,
+                   "reg_alpha": 0.005269789256455265,
+                   "min_split_gain": 0.21149634320379002,
+               }}},
     "PAH":    {"kinds": ("lgb",),              "aa": False, "sabit_at": False, "takviye": False},
     "CFTR":   {"kinds": ("lgb",),              "aa": False, "sabit_at": False, "takviye": True},
 }
@@ -44,6 +60,11 @@ RECETE = {
 #
 # CV'de doğrulama katındaki ID'ler MASTER'dan çıkarılır (sızıntı kalkanı); nihai
 # modelde doğrulama katı olmadığı için tüm MASTER satırları kullanılır.
+
+# MASTER için Optuna kazancı (+0.0066) KABUL EDİLMEDİ: null_tohum.py ile ölçülen
+# tohum gürültü tabanı -0.0121..+0.0037 (|maks| 0.0121) ve panel ortalamasına
+# katkısı yalnız +0.0017 olurdu. PAH (-0.0263) ve CFTR (+0.0436, kazanma %58)
+# zaten kabul kuralını geçmedi.
 
 # Nested protokolle ölçülen dürüst beklenti (rapora bu yazılmalı, ham F1 değil)
 DURUST_F1 = {"MASTER": 0.522, "KANSER": 0.664, "PAH": 0.627, "CFTR": 0.616}
