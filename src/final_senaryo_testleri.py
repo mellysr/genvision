@@ -307,6 +307,43 @@ def s_bozuk_sayisal(d):
     yaz(d, c); return c
 
 
+def s_panel_adi_yok(d):
+    """Dosya adında panel adı HİÇ geçmiyor (jüri `test1.csv` verirse).
+
+    Eski davranış: ad eşleşmesi hiçbir şey bulamaz -> HİÇ ÇIKTI ÜRETİLMEZ.
+    Yeni davranış: kolon başına eksiklik profilinden panel çıkarımı.
+    """
+    c = {p: taban_cerceve(p) for p in core.PANELS}
+    os.makedirs(d, exist_ok=True)
+    for ad, (panel, df) in zip("abcd", c.items()):
+        df.to_csv(os.path.join(d, f"veri_{ad}.csv"), index=False)
+    return c
+
+
+def s_birlesik_tek_dosya(d):
+    """Dört panel tek CSV'de, 'Panel' kolonuyla ayrılmış."""
+    c = {p: taban_cerceve(p) for p in core.PANELS}
+    os.makedirs(d, exist_ok=True)
+    parcalar = [df.assign(Panel=panel) for panel, df in c.items()]
+    pd.concat(parcalar, ignore_index=True).to_csv(
+        os.path.join(d, "tum_paneller.csv"), index=False)
+    return c
+
+
+def s_kolon_adlari_degismis(d):
+    """AL_1 -> AL_001 gibi yeniden adlandırma: SESSİZCE hepsi NaN olmamalı.
+
+    Doğru davranış çökmek değil, YÜKSEK SESLE durmaktır: eksik kolonlar NaN'a
+    düşerse tahmin çöp olur ama script bunu fark etmez.
+    """
+    c = {}
+    for p in core.PANELS:
+        df = taban_cerceve(p)
+        c[p] = df.rename(columns={k: k.replace("AL_", "AL_0") for k in df.columns
+                                  if k.startswith("AL_")})
+    yaz(d, c); return c
+
+
 SENARYOLAR = [
     # (ad, kurucu, beklenti)  beklenti: 'gecmeli' | 'hata'
     ("normal",              s_normal,             "gecmeli"),
@@ -335,6 +372,9 @@ SENARYOLAR = [
     ("hepsi_negatif",       s_hepsi_negatif,      "gecmeli"),
     ("buyuk_test",          s_buyuk_test,         "gecmeli"),
     ("bozuk_sayisal",       s_bozuk_sayisal,      "gecmeli"),
+    ("panel_adi_yok",       s_panel_adi_yok,      "gecmeli"),
+    ("birlesik_tek_dosya",  s_birlesik_tek_dosya, "gecmeli"),
+    ("kolon_adlari_degismis", s_kolon_adlari_degismis, "hata"),
 ]
 
 
@@ -471,6 +511,37 @@ def artefakt_eksik_testi(script: str) -> dict:
             "kod": s.returncode, "stdout": s.stdout}
 
 
+def bozuk_artefakt_testi(script: str) -> dict:
+    """Model dosyası bozuksa (yarım yazılmış joblib) sessizce devam edilmemeli."""
+    dizin = os.path.join(CALISMA, "normal")
+    if not os.path.isdir(dizin):
+        os.makedirs(dizin, exist_ok=True)
+        yaz(dizin, {p: taban_cerceve(p) for p in core.PANELS})
+    gecici = os.path.join(CALISMA, "artefakt_bozuk")
+    shutil.rmtree(gecici, ignore_errors=True)
+    shutil.copytree(os.path.join(KOK, "artefakt"), gecici)
+    for f in os.listdir(gecici):
+        if f.startswith("model_PAH_"):
+            yol = os.path.join(gecici, f)
+            veri = open(yol, "rb").read()
+            open(yol, "wb").write(veri[: len(veri) // 3])      # yarım dosya
+    cikti = os.path.join(CALISMA, "cikti_artefakt_bozuk")
+    shutil.rmtree(cikti, ignore_errors=True)
+    s = subprocess.run([sys.executable, script, "--test", dizin, "--art", gecici,
+                        "--out", cikti], cwd=KOK, capture_output=True, text=True, timeout=900)
+    sorun = []
+    if s.returncode == 0:
+        sorun.append("bozuk model dosyasıyla script 0 ile çıktı")
+    if os.path.exists(os.path.join(cikti, "tahmin_PAH.csv")):
+        sorun.append("bozuk modelden PAH tahmini üretildi (?)")
+    yok = [p for p in ("MASTER", "KANSER", "CFTR")
+           if not os.path.exists(os.path.join(cikti, f"tahmin_{p}.csv"))]
+    if yok:
+        sorun.append(f"PAH bozuk diye {yok} panelleri de üretilmedi (panel izolasyonu yok)")
+    return {"ad": "bozuk_artefakt", "beklenti": "hata", "sure": 0.0, "sorun": sorun,
+            "kod": s.returncode, "stdout": s.stdout}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--script", default="predict2.py")
@@ -494,7 +565,8 @@ def main():
             print(f"{'':40}- {s}")
 
     if not a.sadece:
-        for ek in (determinizm_testi(a.script), artefakt_eksik_testi(a.script)):
+        for ek in (determinizm_testi(a.script), artefakt_eksik_testi(a.script),
+                   bozuk_artefakt_testi(a.script)):
             sonuclar.append(ek)
             durum = "GEÇTİ" if not ek["sorun"] else "KALDI"
             print(f"{ek['ad']:22}{ek['beklenti']:10}{'':7}  {durum}")

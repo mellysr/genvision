@@ -172,8 +172,9 @@ def guvenli_oku(yol: str) -> tuple[pd.DataFrame, list[str]]:
     return df, notlar
 
 
-def find_test_files(test_dir: str) -> dict[str, str]:
-    found = {}
+def find_test_files(test_dir: str) -> tuple[dict[str, str], list[str]]:
+    """Dosya ADINDAN panel eşleştirir. (eslesen, eslesmeyen_dosyalar) döndürür."""
+    found, artan = {}, []
     for f in sorted(glob.glob(os.path.join(test_dir, "*.csv"))):
         up = os.path.basename(f).upper()
         # Kendi gönderim dosyalarımızı yanlışlıkla girdi sanmayalım
@@ -182,7 +183,64 @@ def find_test_files(test_dir: str) -> dict[str, str]:
         for p in PANELS:
             if p in up and p not in found:
                 found[p] = f
-    return found
+                break
+        else:
+            artan.append(f)
+    return found, artan
+
+
+# --------------------------------------------------------------------------
+# İÇERİKTEN PANEL ÇIKARIMI
+# --------------------------------------------------------------------------
+# Q&A: "test verisi geldiğinde hangi panelden geldiği verilecek". Ama dosyanın
+# ADINDA panel adının geçeceği söylenmedi -- jüri `test1.csv` verirse ad
+# eşleşmesi hiçbir şey bulamaz ve HİÇ ÇIKTI ÜRETİLMEZ. Bu, final günü için
+# kabul edilemez bir tek nokta arızasıdır.
+#
+# Çözüm: her panelin KOLON BAŞINA EKSİKLİK PROFİLİ bir parmak izidir
+# (`artefakt/panel_imza.json`, train2.py üretir). 351 boyutlu bu vektörün
+# korelasyonu + satır sayısı yakınlığı ile dosya-panel ataması yapılır.
+# Atama Macar algoritmasıyla (linear_sum_assignment) yapılır: her panel bir kez.
+def _dosya_imzasi(df: pd.DataFrame, kolonlar: list[str]) -> np.ndarray:
+    var = df.columns
+    return np.array([float(df[c].isna().mean()) if c in var else 1.0 for c in kolonlar])
+
+
+def panel_cikar(dosyalar: list[str], imza: dict) -> dict[str, tuple[str, float]]:
+    """Adı eşleşmeyen dosyaları içerikten panellere atar. {panel: (yol, ayrışma)}.
+
+    ÖLÇÜM: Pearson korelasyonu YETMİYOR — seviye farkını görmezden geldiği için
+    CFTR (%30 eksik) ile PAH (%55 eksik) profillerini ayıramadı ve dört dosyalık
+    bir sınavda 2 dosyayı yanlış atadı. L1 (ortalama mutlak fark) seviyeyi de
+    gördüğü için 4/4 doğru atıyor. Atama Macar algoritmasıyla yapılır: tek tek
+    en yakını seçmek yanlış (KANSER dosyasının tek başına en yakını MASTER'dır);
+    global atama bunu düzeltiyor.
+    """
+    from scipy.optimize import linear_sum_assignment
+
+    paneller = [p for p in PANELS if p in imza]
+    D = np.zeros((len(dosyalar), len(paneller)))
+    for i, yol in enumerate(dosyalar):
+        try:
+            df, _ = guvenli_oku(yol)
+        except Exception:
+            df = pd.read_csv(yol)
+        for j, p in enumerate(paneller):
+            kolonlar = list(imza[p]["kolon_eksik"].keys())
+            v = np.array([float(df[c].isna().mean()) if c in df.columns else 1.0
+                          for c in kolonlar])
+            u = np.array([imza[p]["kolon_eksik"][c] for c in kolonlar])
+            D[i, j] = float(np.abs(v - u).mean())
+
+    sat, sut = linear_sum_assignment(D)
+    out = {}
+    for i, j in zip(sat, sut):
+        # ayrışma payı: atanan panel, bu dosyanın ikinci en yakınından ne kadar iyi
+        digerleri = np.delete(D[i], j)
+        ikinci = float(digerleri.min()) if len(digerleri) else float("inf")
+        pay = (ikinci - D[i, j]) / max(ikinci, 1e-9)
+        out[paneller[j]] = (dosyalar[i], float(pay))
+    return out
 
 
 def predict_panel(df: pd.DataFrame, panel: str, schema: dict, cfg: dict,
@@ -195,6 +253,31 @@ def predict_panel(df: pd.DataFrame, panel: str, schema: dict, cfg: dict,
         if c not in X.columns:
             X[c] = np.nan
     X = X[cfg["features"]].astype("float64")
+
+    # DİKKAT: core.encode şemadaki eksik kolonları zaten NaN ile doldurduğu için
+    # X.columns her zaman tamdır -- denetim HAM dosyanın kolonlarına bakmalı.
+    # (İlk sürümde X.columns'a bakılıyordu ve denetim hiç tetiklenmiyordu.)
+    ham_kolonlar = set(df.columns)
+    beklenen = [c for c in cfg["features"] if not c.startswith(("AAX_", "ALX_", "NA_"))]
+    eksik = [c for c in beklenen if c not in ham_kolonlar]
+
+    # SESSİZ BOZULMA DENETİMİ: kolon ADI değişirse (AL_1 -> AL_001) hat çökmez,
+    # tüm kolonlar NaN'a düşer ve tahmin çöp olur. Çökmek yerine sessizce yanlış
+    # sonuç üretmek, bu sistemdeki en tehlikeli arıza biçimidir.
+    oran = 1.0 - len(eksik) / max(len(beklenen), 1)
+    dolu = float(X.notna().to_numpy().mean())
+    if oran < 0.80:
+        raise ValueError(
+            f"{panel}: eğitimdeki {len(beklenen)} ham kolonun yalnızca "
+            f"%{100*oran:.0f}'i test dosyasında bulundu ({len(eksik)} kolon eksik). "
+            f"Kolon adları değişmiş olabilir. Tahmin üretmek yerine duruyoruz — "
+            f"eksik kolonlar NaN'a düşerse çıktı sessizce çöp olur.")
+    if oran < 1.0:
+        print(f"  UYARI: {panel} için {len(eksik)} kolon test dosyasında yok "
+              f"(%{100*oran:.1f} eşleşti), NaN olarak dolduruldu")
+    if dolu < 0.05:
+        print(f"  UYARI: {panel} matrisinin yalnızca %{100*dolu:.1f}'i dolu — "
+              f"beklenen ~%{100*(1-0.55):.0f}. Dosya biçimi kontrol edilmeli.")
 
     yollar = sorted(glob.glob(os.path.join(art, f"model_{panel}_*.joblib")))
     if not yollar:
@@ -240,19 +323,93 @@ def main():
     ap.add_argument("--art", default="./artefakt")
     ap.add_argument("--out", default="./gonderim")
     ap.add_argument("--strateji", default="auto", choices=["auto", "fixed", "rate"])
+    ap.add_argument("--panel", action="append", default=[], metavar="DOSYA=PANEL",
+                    help="Elle eşleştirme, tekrarlanabilir: --panel test1.csv=MASTER. "
+                         "Final günü kaçış yolu; ad eşleşmesini ve içerik çıkarımını ezer.")
+    ap.add_argument("--cikarim", default="acik", choices=["acik", "kapali"],
+                    help="Adı eşleşmeyen dosyaları içerikten panele atama (varsayılan açık)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
     schema = load_json(os.path.join(args.art, "schema.json"))
     RC = load_json(os.path.join(args.art, "recete.json"))
-    files = find_test_files(args.test)
+
+    files, artan = find_test_files(args.test)
+    if files:
+        print("Ad eşleşmesi:", {k: os.path.basename(v) for k, v in files.items()})
+
+    # BİRLEŞİK TEK DOSYA: jüri dört paneli tek CSV'de 'Panel' kolonuyla verirse
+    # dosyayı panellere bölüp geçici dosyalara yazarız. Q&A "her panel için ayrı
+    # test verisi" diyor; bu yalnızca ucuz bir sigorta.
+    for yol in list(artan) + list(files.values()):
+        try:
+            basiklar = pd.read_csv(yol, nrows=0).columns
+        except Exception:
+            continue
+        panel_kolon = next((c for c in basiklar
+                            if str(c).strip().lower() in ("panel", "panel_adi", "panel_name")), None)
+        if panel_kolon is None:
+            continue
+        df_hepsi, _ = guvenli_oku(yol)
+        deger = set(df_hepsi[panel_kolon].astype(str).str.upper().unique()) & set(PANELS)
+        if len(deger) < 2:
+            continue
+        print(f"Birleşik dosya algılandı ({os.path.basename(yol)}): "
+              f"'{panel_kolon}' kolonuna göre {len(deger)} panele bölünüyor")
+        bol_dizin = os.path.join(args.out, "_bolunmus")
+        os.makedirs(bol_dizin, exist_ok=True)
+        for panel in sorted(deger):
+            alt = df_hepsi[df_hepsi[panel_kolon].astype(str).str.upper() == panel]
+            alt = alt.drop(columns=[panel_kolon])
+            yeni_yol = os.path.join(bol_dizin, f"TEST_{panel}.csv")
+            alt.to_csv(yeni_yol, index=False)
+            files[panel] = yeni_yol
+        if yol in artan:
+            artan.remove(yol)
+        break
+
+    # 1) İÇERİKTEN ÇIKARIM — adı eşleşmeyen dosyalar için
+    eksik_panel = [p for p in PANELS if p not in files]
+    if artan and eksik_panel and args.cikarim == "acik":
+        try:
+            imza = load_json(os.path.join(args.art, "panel_imza.json"))
+            imza = {p: v for p, v in imza.items() if p in eksik_panel}
+            atama = panel_cikar(artan, imza)
+            print("İçerikten çıkarım (dosya adında panel adı yok):")
+            for panel, (yol, guven) in sorted(atama.items()):
+                etiket = ("güçlü" if guven > 0.20 else
+                          ("orta" if guven > 0.05 else "ZAYIF — elle doğrulayın"))
+                print(f"  {panel:7s} <- {os.path.basename(yol):28s} "
+                      f"ayrışma payı={guven:.3f} ({etiket})")
+                files[panel] = yol
+            print("  Yanlışsa: --panel <dosya>=<PANEL> ile elle ezin.")
+        except FileNotFoundError:
+            print("  NOT: panel_imza.json yok, içerikten çıkarım atlandı.")
+
+    # 2) ELLE EZME — her şeyin üstünde
+    for esleme in args.panel:
+        if "=" not in esleme:
+            sys.exit(f"HATA: --panel biçimi DOSYA=PANEL olmalı, gelen: {esleme!r}")
+        dosya, panel = esleme.rsplit("=", 1)
+        panel = panel.strip().upper()
+        if panel not in PANELS:
+            sys.exit(f"HATA: bilinmeyen panel {panel!r}. Geçerli: {', '.join(PANELS)}")
+        yol = dosya if os.path.isabs(dosya) else os.path.join(args.test, dosya)
+        if not os.path.exists(yol):
+            yol_alt = dosya
+            if not os.path.exists(yol_alt):
+                sys.exit(f"HATA: dosya bulunamadı: {dosya}")
+            yol = yol_alt
+        files[panel] = yol
+        print(f"Elle eşleştirme: {panel} <- {os.path.basename(yol)}")
+
     if not files:
-        sys.exit(f"HATA: {args.test} içinde test dosyası bulunamadı.")
-    print("Bulunan test dosyaları:", {k: os.path.basename(v) for k, v in files.items()})
+        sys.exit(f"HATA: {args.test} içinde test dosyası bulunamadı ya da hiçbiri "
+                 f"panele atanamadı. --panel DOSYA=PANEL ile elle eşleştirin.")
+
     eksik_panel = [p for p in PANELS if p not in files]
     if eksik_panel:
-        print(f"  !! DİKKAT: {', '.join(eksik_panel)} paneli için dosya YOK. "
-              f"Dosya adında panel adı geçtiğinden emin olun.")
+        print(f"  !! DİKKAT: {', '.join(eksik_panel)} paneli için dosya YOK.")
 
     lines, all_rows, hatalar, denetim_sorunlari = [], [], [], []
     for panel, path in files.items():
@@ -301,10 +458,19 @@ def main():
                 oof = pd.read_csv(os.path.join(args.art, f"oof_{panel}.csv"))
                 pi_ham = acc_prior(oof["y"].to_numpy(int), oof["p_oof"].to_numpy(float), p)
                 pi_bek = cfg["test_prior"]
-                uyari = "  <-- sapma çok büyük, test seti beklenenden farklı olabilir" if (
-                    np.isfinite(pi_ham) and abs(pi_ham - pi_bek) > 0.25) else ""
-                print(f"           kaba prior tahmini={pi_ham:.3f} (aşağı yanlı; "
-                      f"şartname beklentisi {pi_bek:.3f}){uyari}")
+                # DEJENERE DURUM: tahmin tam 0 ya da 1'e yapışırsa ACC kestirimi
+                # çökmüştür (ör. model bu satırları eğitimde görmüşse olasılıklar
+                # aşırı keskindir). Böyle bir sayıyı "sapma çok büyük" diye
+                # raporlamak final günü sahte alarm üretir -- ölçüldü, smoke
+                # testinde PAH ve CFTR'de tam olarak bu oluyordu.
+                if (not np.isfinite(pi_ham)) or pi_ham <= 1e-6 or pi_ham >= 1 - 1e-6:
+                    print(f"           kaba prior tahmini=dejenere (hesaplanamadı) — "
+                          f"YOK SAYIN; şartname beklentisi {pi_bek:.3f}")
+                else:
+                    uyari = ("  <-- sapma çok büyük, test seti beklenenden farklı olabilir"
+                             if abs(pi_ham - pi_bek) > 0.25 else "")
+                    print(f"           kaba prior tahmini={pi_ham:.3f} (aşağı yanlı; "
+                          f"şartname beklentisi {pi_bek:.3f}){uyari}")
             except FileNotFoundError:
                 pass
 

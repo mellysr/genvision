@@ -1,0 +1,344 @@
+[
+  {
+    "panel": "MASTER",
+    "kind": "lgb",
+    "n": 2931,
+    "taban_arama_f1": 0.5158066842863709,
+    "en_iyi_arama_f1": 0.5322313504364371,
+    "taban_dogrulama_f1": 0.5149799613362845,
+    "taban_sd": 0.03346852350189714,
+    "en_iyi_dogrulama_f1": 0.5216066601643742,
+    "kazanc": 0.006626698828089508,
+    "kabul_esigi": 0.005,
+    "kazanma_orani": 0.66,
+    "kabul": true,
+    "en_iyi_params": {
+      "class_weight": true,
+      "n_estimators": 200,
+      "learning_rate": 0.017776789889910438,
+      "num_leaves": 11,
+      "min_child_samples": 30,
+      "subsample": 0.5591109252730063,
+      "colsample_bytree": 0.5562047417157794,
+      "reg_lambda": 2.8887551369876796,
+      "reg_alpha": 0.05079632099502179,
+      "min_split_gain": 0.018081163939635735
+    },
+    "adaylar": [
+      {
+        "deneme": 59,
+        "sira": 0,
+        "arama_f1": 0.5322313504364371,
+        "dogrulama_f1": 0.5216066601643742,
+        "eslesmis_fark": 0.006626698828089508,
+        "kazanma_orani": 0.66,
+        "params": {
+          "class_weight": true,
+          "n_estimators": 200,
+          "learning_rate": 0.017776789889910438,
+          "num_leaves": 11,
+          "min_child_samples": 30,
+          "subsample": 0.5591109252730063,
+          "colsample_bytree": 0.5562047417157794,
+          "reg_lambda": 2.8887551369876796,
+          "reg_alpha": 0.05079632099502179,
+          "min_split_gain": 0.018081163939635735
+        },
+        "karar_adayi": true
+      },
+      {
+        "deneme": 20,
+        "sira": 1,
+        "arama_f1": 0.5293047212846578,
+        "dogrulama_f1": 0.5142960581363132,
+        "eslesmis_fark": -0.0006839031999714179,
+        "kazanma_orani": 0.46,
+        "params": {
+          "class_weight": true,
+          "n_estimators": 750,
+          "learning_rate": 0.03006979350063566,
+          "num_leaves": 4,
+          "min_child_samples": 31,
+          "subsample": 0.6014458576125155,
+          "colsample_bytree": 0.7753356350061709,
+          "reg_lambda": 13.447512261114895,
+          "reg_alpha": 1.1823035056964888,
+          "min_split_gain": 0.008578683927021283
+        },
+        "karar_adayi": false
+      },
+      {
+        "deneme": 35,
+        "sira": 2,
+        "arama_f1": 0.5291846084951985,
+        "dogrulama_f1": 0.5245176516848534,
+        "eslesmis_fark": 0.009537690348568873,
+        "kazanma_orani": 0.81,
+        "params": {
+          "class_weight": true,
+          "n_estimators": 550,
+          "learning_rate": 0.01817081876932918,
+          "num_leaves": 16,
+          "min_child_samples": 26,
+          "subsample": 0.7948656046821377,
+          "colsample_bytree": 0.6561470740951295,
+          "reg_lambda": 20.18245403830022,
+          "reg_alpha": 4.517250771772855,
+          "min_split_gain": 0.08229657940137688
+        },
+        "karar_adayi": false
+      }
+    ]
+  },
+  {
+    "panel": "KANSER",
+    "kind": "lgb",
+    "n": 388,
+    "taban_arama_f1": 0.640539788234189,
+    "en_iyi_arama_f1": 0.703331087528748,
+    "taban_dogrulama_f1": 0.6426514123213571,
+    "taban_sd": 0.09295790627252815,
+    "en_iyi_dogrulama_f1": 0.6781857894229308,
+    "kazanc": 0.035534377101573436,
+    "kabul_esigi": 0.009295790627252816,
+    "kazanma_orani": 0.6,
+    "kabul": true,
+    "en_iyi_params": {
+      "class_weight": true,
+      "n_estimators": 550,
+      "learning_rate": 0.13724707675727593,
+      "num_leaves": 22,
+      "min_child_samples": 34,
+      "subsample": 0.8336296940280143,
+      "colsample_bytree": 0.2774125250552315,
+      "reg_lambda": 0.0382820600137762,
+      "reg_alpha": 0.005269789256455265,
+      "min_split_gain": 0.21149634320379002
+    },
+    "adaylar": [
+      {
+        "deneme": 55,
+        "sira": 0,
+        "arama_f1": 0.703331087528748,
+        "dogrulama_f1": 0.6781857894229308,
+        "eslesmis_fark": 0.035534377101573436,
+        "kazanma_orani": 0.6,
+        "params": {
+          "class_weight": true,
+          "n_estimators": 550,
+          "learning_rate": 0.13724707675727593,
+          "num_leaves": 22,
+          "min_child_samples": 34,
+          "subsample": 0.8336296940280143,
+          "colsample_bytree": 0.2774125250552315,
+          "reg_lambda": 0.0382820600137762,
+          "reg_alpha": 0.005269789256455265,
+          "min_split_gain": 0.21149634320379002
+        },
+        "karar_adayi": true
+      },
+      {
+        "deneme": 58,
+        "sira": 1,
+        "arama_f1": 0.6923999813387184,
+        "dogrulama_f1": 0.6404801693347322,
+        "eslesmis_fark": -0.0021712429866250797,
+        "kazanma_orani": 0.32,
+        "params": {
+          "class_weight": true,
+          "n_estimators": 500,
+          "learning_rate": 0.11189232835457076,
+          "num_leaves": 22,
+          "min_child_samples": 24,
+          "subsample": 0.8411154245739108,
+          "colsample_bytree": 0.4374377395563571,
+          "reg_lambda": 0.0022431429368843714,
+          "reg_alpha": 0.001698946429059878,
+          "min_split_gain": 0.20117259290378703
+        },
+        "karar_adayi": false
+      },
+      {
+        "deneme": 24,
+        "sira": 2,
+        "arama_f1": 0.689842447246445,
+        "dogrulama_f1": 0.6373331957391736,
+        "eslesmis_fark": -0.005318216582183763,
+        "kazanma_orani": 0.4,
+        "params": {
+          "class_weight": true,
+          "n_estimators": 700,
+          "learning_rate": 0.08548578253259462,
+          "num_leaves": 15,
+          "min_child_samples": 20,
+          "subsample": 0.9117507633603824,
+          "colsample_bytree": 0.510013758195472,
+          "reg_lambda": 0.012702853869021992,
+          "reg_alpha": 0.002380091025342293,
+          "min_split_gain": 0.2418654460965856
+        },
+        "karar_adayi": false
+      }
+    ]
+  },
+  {
+    "panel": "PAH",
+    "kind": "lgb",
+    "n": 372,
+    "taban_arama_f1": 0.5802893945683082,
+    "en_iyi_arama_f1": 0.6072112857911081,
+    "taban_dogrulama_f1": 0.6083083115503666,
+    "taban_sd": 0.08019068118661753,
+    "en_iyi_dogrulama_f1": 0.5820168586968196,
+    "kazanc": -0.02629145285354679,
+    "kabul_esigi": 0.008019068118661753,
+    "kazanma_orani": 0.25,
+    "kabul": false,
+    "en_iyi_params": null,
+    "adaylar": [
+      {
+        "deneme": 0,
+        "sira": 0,
+        "arama_f1": 0.6072112857911081,
+        "dogrulama_f1": 0.5820168586968196,
+        "eslesmis_fark": -0.02629145285354679,
+        "kazanma_orani": 0.25,
+        "params": {
+          "class_weight": true,
+          "n_estimators": 700,
+          "learning_rate": 0.050591436432963696,
+          "num_leaves": 7,
+          "min_child_samples": 8,
+          "subsample": 0.5290418060840998,
+          "colsample_bytree": 0.8929409166199482,
+          "reg_lambda": 0.6677615511747083,
+          "reg_alpha": 0.3470266988650412,
+          "min_split_gain": 0.010292247147901223
+        },
+        "karar_adayi": true
+      },
+      {
+        "deneme": 37,
+        "sira": 1,
+        "arama_f1": 0.6052926670735199,
+        "dogrulama_f1": 0.6311551332584993,
+        "eslesmis_fark": 0.022846821708132695,
+        "kazanma_orani": 0.62,
+        "params": {
+          "class_weight": true,
+          "n_estimators": 250,
+          "learning_rate": 0.07967388411804847,
+          "num_leaves": 4,
+          "min_child_samples": 22,
+          "subsample": 0.9806064417328313,
+          "colsample_bytree": 0.20116000943420292,
+          "reg_lambda": 1.6188386982439071,
+          "reg_alpha": 0.0006946828379337467,
+          "min_split_gain": 0.4240236954283959
+        },
+        "karar_adayi": false
+      },
+      {
+        "deneme": 52,
+        "sira": 2,
+        "arama_f1": 0.6051106575722024,
+        "dogrulama_f1": 0.5835694242081393,
+        "eslesmis_fark": -0.024738887342227248,
+        "kazanma_orani": 0.2,
+        "params": {
+          "class_weight": false,
+          "n_estimators": 650,
+          "learning_rate": 0.02779957240427545,
+          "num_leaves": 8,
+          "min_child_samples": 17,
+          "subsample": 0.8194015467704767,
+          "colsample_bytree": 0.7248243347499338,
+          "reg_lambda": 13.232157708313279,
+          "reg_alpha": 0.00021838349790992843,
+          "min_split_gain": 0.2734996857104556
+        },
+        "karar_adayi": false
+      }
+    ]
+  },
+  {
+    "panel": "CFTR",
+    "kind": "lgb",
+    "n": 111,
+    "taban_arama_f1": 0.7156904122555313,
+    "en_iyi_arama_f1": 0.8062266695921363,
+    "taban_dogrulama_f1": 0.5505747986501449,
+    "taban_sd": 0.19612404653521273,
+    "en_iyi_dogrulama_f1": 0.5941603675742848,
+    "kazanc": 0.04358556892413991,
+    "kabul_esigi": 0.019612404653521275,
+    "kazanma_orani": 0.58,
+    "kabul": false,
+    "en_iyi_params": null,
+    "adaylar": [
+      {
+        "deneme": 14,
+        "sira": 0,
+        "arama_f1": 0.8062266695921363,
+        "dogrulama_f1": 0.5941603675742848,
+        "eslesmis_fark": 0.04358556892413991,
+        "kazanma_orani": 0.58,
+        "params": {
+          "class_weight": true,
+          "n_estimators": 500,
+          "learning_rate": 0.06290281449839845,
+          "num_leaves": 11,
+          "min_child_samples": 4,
+          "subsample": 0.5789640381024923,
+          "colsample_bytree": 0.7196174471425061,
+          "reg_lambda": 0.005069268497267298,
+          "reg_alpha": 0.029195782751562396,
+          "min_split_gain": 0.1506613353226773
+        },
+        "karar_adayi": true
+      },
+      {
+        "deneme": 19,
+        "sira": 1,
+        "arama_f1": 0.7888939849005446,
+        "dogrulama_f1": 0.6703688068764015,
+        "eslesmis_fark": 0.11979400822625642,
+        "kazanma_orani": 0.7,
+        "params": {
+          "class_weight": true,
+          "n_estimators": 800,
+          "learning_rate": 0.08300292406661831,
+          "num_leaves": 9,
+          "min_child_samples": 6,
+          "subsample": 0.5654343872050595,
+          "colsample_bytree": 0.7584773120043212,
+          "reg_lambda": 0.07208671713849493,
+          "reg_alpha": 0.004055383835660154,
+          "min_split_gain": 0.0975118290673396
+        },
+        "karar_adayi": false
+      },
+      {
+        "deneme": 12,
+        "sira": 2,
+        "arama_f1": 0.7585535962960481,
+        "dogrulama_f1": 0.6664524331463982,
+        "eslesmis_fark": 0.11587763449625331,
+        "kazanma_orani": 0.63,
+        "params": {
+          "class_weight": true,
+          "n_estimators": 550,
+          "learning_rate": 0.05203870097851651,
+          "num_leaves": 11,
+          "min_child_samples": 3,
+          "subsample": 0.5749960618894108,
+          "colsample_bytree": 0.7039267837884898,
+          "reg_lambda": 0.0012713000450193096,
+          "reg_alpha": 0.040886538773782864,
+          "min_split_gain": 0.15430347476576575
+        },
+        "karar_adayi": false
+      }
+    ]
+  }
+]

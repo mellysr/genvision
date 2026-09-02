@@ -1,0 +1,42 @@
+{
+  "panel": "CFTR",
+  "taban_f1": 0.6242652570862688,
+  "taban_sd": 0.17079534352555167,
+  "kayit": [
+    {
+      "varyant": "2 sabit kolon",
+      "fark": 0.15425600867930758,
+      "kazanma": 0.73
+    },
+    {
+      "varyant": "20 sabit kolon",
+      "fark": -2.950159179619938e-06,
+      "kazanma": 0.3
+    },
+    {
+      "varyant": "20 rastgele #0",
+      "fark": 0.10463757041551364,
+      "kazanma": 0.7
+    },
+    {
+      "varyant": "20 rastgele #1",
+      "fark": -0.002788136247794654,
+      "kazanma": 0.34
+    },
+    {
+      "varyant": "20 rastgele #2",
+      "fark": 0.07373784540695602,
+      "kazanma": 0.51
+    },
+    {
+      "varyant": "20 rastgele #3",
+      "fark": 0.058690808651250474,
+      "kazanma": 0.59
+    },
+    {
+      "varyant": "20 rastgele #4",
+      "fark": 0.03554038855929622,
+      "kazanma": 0.54
+    }
+  ]
+}
