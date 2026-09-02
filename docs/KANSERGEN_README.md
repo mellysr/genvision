@@ -62,14 +62,14 @@ python3 train2.py --data ./veri --out ./artefakt      # ~4 dakika
 | Panel | AUC | Dürüst F1 |
 |-------|----:|----------:|
 | MASTER | 0.859 | 0.522 ±0.034 |
-| KANSER | 0.915 | 0.664 ±0.091 |
+| KANSER | 0.917 | 0.681 ±0.093 |
 | PAH | 0.780 | 0.627 ±0.081 |
 | CFTR | 0.935 | 0.624 ±0.171 |
-| **ORTALAMA** | | **0.609** |
+| **ORTALAMA** | | **0.613** |
 
 "Dürüst" = eşik, F1'in ölçüldüğü veriden ayrı bir parçada seçilerek hesaplandı
 (iç içe protokol). Eşiği aynı veride seçen naif ölçüm 0.637 verir; **rapora ve
-sunuma 0.609 yazın.**
+sunuma 0.613 yazın.**
 
 ---
 

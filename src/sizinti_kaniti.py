@@ -106,6 +106,7 @@ def main():
           f"maske-only AUC={k4['maske_only_auc']:.3f}  tam model AUC={k4['tam_model_auc']:.3f}")
 
     RC = core.load_json("artefakt/recete.json")
+    ORT = RC["_meta"]["panel_mean_f1_honest"]
     sonuc = {"katman1": k1, "katman2": k2, "katman4": k4}
     json.dump(sonuc, open("sizinti_kaniti.json", "w"), indent=2, ensure_ascii=False)
 
@@ -158,7 +159,7 @@ görülmez; OOF, eşik ve nihai model dahil **her şey %70'te sıfırdan** kurul
 kilitli kısım şartnamedeki test kompozisyonuna örneklenir. Bu, rastgele CV
 yerine eğitim→test kaymasını taklit eden kurgudur.
 
-Ölçülen: panel ortalaması **0.611**, OOF tabanlı dürüst tahmin **0.609** —
+Ölçülen: panel ortalaması **0.611**, OOF tabanlı dürüst tahmin **{ORT:.3f}** —
 iki bağımsız protokol 0.002 farkla aynı sayıyı veriyor.
 
 ## Katman 4 — PAH doğal kontrol grubu

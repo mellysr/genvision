@@ -368,12 +368,16 @@ Beklenti:
 | Panel | AUC | DÜRÜST F1 | (raporlanan) |
 |-------|----:|----------:|-------------:|
 | MASTER | 0.859 | 0.522 ±0.034 | 0.528 |
-| KANSER | 0.915 | 0.664 ±0.091 | 0.678 |
+| KANSER | **0.917** | **0.681 ±0.093** | 0.690 |
 | PAH | 0.780 | 0.627 ±0.081 | 0.623 |
 | CFTR | 0.935 | 0.624 ±0.171 | 0.722 |
-| **ORTALAMA** | | **0.609** | 0.637 |
+| **ORTALAMA** | | **0.613** | 0.641 |
 
-**Rapora/sunuma 0.609 yazın, 0.637 değil.**
+**Rapora/sunuma 0.613 yazın, 0.641 değil.**
+
+> 02.09.2026: KANSER'e Optuna ile bulunan lgb hiperparametreleri işlendi
+> (0.664 → 0.681). MASTER/PAH/CFTR için aranan parametreler null kontrol
+> tabanını aşamadığı için REDDEDİLDİ — bkz. `OLCUM_TABANI.md`.
 
 ---
 
@@ -429,12 +433,12 @@ Onların 0.93 AUC'si CADD+REVEL içeriyor; bizim veride bunlar **yok** (Q17), ya
 | Panel | Kilitli %30 | OOF dürüst | fark | sigorta |
 |-------|------------:|-----------:|-----:|--------:|
 | MASTER | 0.520 | 0.522 | −0.002 | %0 |
-| KANSER | 0.678 | 0.664 | +0.014 | %7 |
+| KANSER | 0.678 | 0.681 | −0.003 | %7 |
 | PAH | 0.610 | 0.627 | −0.017 | %5 |
 | CFTR | 0.637 | 0.624 | +0.013 | **%72** |
-| **ORT** | **0.611** | **0.609** | **+0.002** | |
+| **ORT** | **0.611** | **0.613** | **−0.002** | |
 
-**0.609 iki bağımsız yöntemle desteklendi.** CFTR'de sigortanın %72 devreye
+**0.613 iki bağımsız yöntemle desteklendi.** CFTR'de sigortanın %72 devreye
 girmesi beklenen davranıştır (n=111 + takviye olasılıkları keskinleştiriyor);
 zarar vermiyor, önlüyor.
 

@@ -18,7 +18,7 @@ ama depoda **final günü çalıştırılacak sistem yok**.
 | Tahmin / gönderim scripti | ❌ yok | ✅ `predict2.py` (3 sn) |
 | Karar eşiği | ❌ sabit 0.50 | ✅ panel başına kalibre |
 | Prior kayması düzeltmesi | ❌ yok | ✅ yöntemin omurgası |
-| Dürüst (iç içe) skor ölçümü | ❌ yok | ✅ 0.609, iki protokolle |
+| Dürüst (iç içe) skor ölçümü | ❌ yok | ✅ 0.613, iki protokolle |
 | Determinizm kanıtı (Şartname 7.5) | ❌ yok | ✅ fark 0.000 |
 | Final günü senaryo testleri | ❌ yok | ✅ 28 senaryo |
 | Sürüm pinleri | ❌ yok (README'de metin) | ✅ `requirements.txt` |
@@ -69,7 +69,7 @@ diye girerse, final günü gelen ~0.52–0.66 karşısında **beyan-sonuç uyuş
 doğar; Şartname 7.5 (jüri kodu yeniden çalıştırabilir) altında bu ciddi risktir.
 
 **Yapılacak:** depo README'sindeki tabloların başlığına "eğitim dağılımında,
-eşik 0.50 — yarışma metriği DEĞİL" ibaresi; beyan edilecek tek sayı **0.609**.
+eşik 0.50 — yarışma metriği DEĞİL" ibaresi; beyan edilecek tek sayı **0.613**.
 
 ---
 
@@ -86,7 +86,7 @@ metrik test kompozisyonuna taşınmış patojenik F1.
 | KANSER | 0.600 | 0.657 | 0.910 | 0.604 | 0.664 | 0.915 |
 | PAH | 0.567 | 0.569 | 0.779 | 0.511 | 0.627 | 0.780 |
 | CFTR | 0.378 | 0.554 | 0.882 | 0.657 | 0.624 | 0.935 |
-| **ORTALAMA** | **0.494** | **0.575** | 0.855 | 0.544 | **0.609** | 0.872 |
+| **ORTALAMA** | **0.494** | **0.575** | 0.855 | 0.544 | **0.613** | 0.872 |
 
 **Ayrıştırma — fark nereden geliyor:**
 
@@ -94,7 +94,7 @@ metrik test kompozisyonuna taşınmış patojenik F1.
 |---|---:|---:|
 | Deponun bugünkü hâli (eşik 0.50) | 0.494 | — |
 | Deponun hattı + eşik kalibrasyonu | 0.575 | **+0.081** |
-| Bizim üretim hattımız | 0.609 | +0.035 |
+| Bizim üretim hattımız (ölçüm anındaki sürüm) | 0.609 | +0.035 |
 
 Yani depo ile aramızdaki 0.115'lik farkın **%70'i eşik**, %30'u model/reçete.
 Eşik bir saatlik iştir; asıl mesele o değil.
@@ -245,7 +245,7 @@ dosyalar normal dosyayla **birebir aynı etiketleri** üretiyor.
 |---|---|---|---|---|
 | 1 | Üretim hattını depoya taşı (`src/`, `artefakt/`, `requirements.txt`) | Beyza/Berat | 1 sa | 🔴 |
 | 2 | Depo README'sindeki F1 tablolarına "eğitim dağılımı, eşik 0.50" ibaresi | İsmail | 15 dk | 🔴 |
-| 3 | Beyan edilecek tek sayıyı 0.609'da sabitle (rapor + sunum + depo) | ekip | 30 dk | 🔴 |
+| 3 | Beyan edilecek tek sayıyı 0.613'te sabitle (rapor + sunum + depo) | ekip | 30 dk | 🔴 |
 | 4 | PDR ↔ kod uyumsuzluğunu kapat (PDR: medyan+RF, kod: doldurmasız+panel reçetesi) | ekip | 2 sa | 🔴 |
 | 5 | Optuna aramasını 4 panelde koştur, kabul edilenleri reçeteye işle | Berat | koşuyor | 🟠 |
 | 6 | Sızıntı kanıt dosyasını (Q19) tek dokümanda topla | Beyza | 1 sa | 🟠 |

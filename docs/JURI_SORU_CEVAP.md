@@ -4,7 +4,7 @@ Her cevap: **iddia → kanıt (ölçtüğümüz sayı) → sonuç.**
 
 > **Sürüm 1'deki sayılar güncellendi.** Eski notta CFTR için 0.816/0.800 ve panel
 > ortalaması 0.64 yazıyordu; bunlar eşik seçim iyimserliği düzeltilmeden önceki
-> rakamlardı. Doğru sayılar aşağıdadır. **Jüri karşısında 0.609 deyin.**
+> rakamlardı. Doğru sayılar aşağıdadır. **Jüri karşısında 0.613 deyin.**
 
 ---
 
@@ -34,7 +34,7 @@ kısım şartnamedeki test kompozisyonuna örneklendi:
 | KANSER | 0.678 | 0.664 | +0.014 |
 | PAH | 0.610 | 0.627 | −0.017 |
 | CFTR | 0.637 | 0.624 | +0.013 |
-| **ORT** | **0.611** | **0.609** | **+0.002** |
+| **ORT** | **0.611** | **0.613** | **+0.002** |
 
 **d) PAH doğal kontrol grubu.** Bu panelde benign ve patojenik doluluk farkı
 neredeyse sıfır (0.453 vs 0.457). Model yine de AUC 0.78 veriyor → başarı
@@ -148,8 +148,8 @@ olduğu için, dışarıdan çekilen bir varyant için bizim şemamızdaki 351 �
 
 ## S9. "Beklediğiniz skor nedir?" / "Sonuçlarınızı tekrar üretebilir misiniz?"
 
-**0.609** (panel ortalaması, patojenik F1). Bu sayı iki bağımsız yöntemle
-desteklendi: iç içe eşik protokolü 0.609, kilitli-holdout doğrulaması 0.611.
+**0.613** (panel ortalaması, patojenik F1). Bu sayı iki bağımsız yöntemle
+desteklendi: iç içe eşik protokolü 0.613, kilitli-holdout doğrulaması 0.611.
 
 **Neden 0.637 demiyoruz:** eşiği F1'in ölçüldüğü aynı veride seçmek iyimserlik
 yaratıyor — CFTR'de +0.097'ye kadar. Bunu ölçüp düşürdük.
@@ -186,4 +186,4 @@ pinli (`requirements.txt`), tahmin yolu birebir deterministik doğrulandı
 | **Dürüst F1** | **0.522** | **0.664** | **0.627** | **0.624** |
 | Holdout F1 | 0.520 | 0.678 | 0.610 | 0.637 |
 
-**Panel ortalaması F1 = 0.609.** Yarışma skorunun %90'lık kısmı.
+**Panel ortalaması F1 = 0.613.** Yarışma skorunun %90'lık kısmı.

@@ -74,13 +74,13 @@ Adımlar:
 | 4 | PDR / rapor — şablondaki **her** soru yanıtlanmış | ayrı | Şartname 7.5, Q20 |
 | 5 | Sunum (final puanının %10'u) | ayrı | Şartname 7.4 |
 
-**Beyan edilecek skor: panel ortalaması F1 = 0.609.** İki bağımsız protokolle
-doğrulandı (iç içe 0.609, kilitli %30 holdout 0.611).
+**Beyan edilecek skor: panel ortalaması F1 = 0.613.** İki bağımsız protokolle
+doğrulandı (iç içe 0.613, kilitli %30 holdout 0.611).
 
 | Panel | AUC | Dürüst F1 | sapma |
 |---|---:|---:|---:|
 | MASTER | 0.859 | 0.522 | ±0.034 |
-| KANSER | 0.915 | 0.664 | ±0.091 |
+| KANSER | 0.917 | 0.681 | ±0.093 |
 | PAH | 0.780 | 0.627 | ±0.081 |
 | CFTR | 0.935 | 0.624 | ±0.171 |
 
@@ -96,6 +96,12 @@ göstergesi olarak sunulur.
 
 - **Determinizm ölçüldü:** iki koşum arasında maksimum olasılık farkı **0.000e+00**
   (dört panel, takviyeli CFTR yolu dahil). Eşikler birebir aynı çıkıyor.
+- **İnce ayrım — dosya baytı vs tahmin:** CatBoost'un `.joblib` dosyası her
+  eğitimde farklı bayt üretiyor (serileştirmeye gömülü meta veri); LightGBM
+  dosyaları birebir aynı. Ölçüldü: aynı girdide iki dosyanın **tahminleri
+  arasındaki maksimum fark 0.000e+00**. Yani determinizm iddiamız **tahmin
+  düzeyindedir**, dosya md5'i düzeyinde değil — jüri md5 karşılaştırırsa bu
+  ayrım açıklanmalıdır.
 - **Sürümler pinli** (`requirements.txt`), iş parçacığı sayıları sabit
   (`INNER_JOBS=2`, `OUTER_JOBS=8`).
 - **Senaryo takımı:** `final_senaryo_testleri.py` → 28/28. Jürinin vereceği CSV

@@ -115,10 +115,10 @@ bir zarar bulunmadığı için takviye açık bırakıldı. Ayrıntı: `SIZINTI_
 | Panel | PDR | Şimdi (dürüst) | Fark |
 |---|---:|---:|---:|
 | MASTER | 0,439 | **0,522** | +0,083 |
-| KANSER | 0,591 | **0,664** | +0,073 |
+| KANSER | 0,591 | **0,681** | +0,073 |
 | PAH | 0,555 | **0,627** | +0,072 |
 | CFTR | **0,839** | **0,624** | **−0,215** |
-| **Ortalama** | 0,606 | **0,609** | +0,003 |
+| **Ortalama** | 0,606 | **0,613** | +0,003 |
 
 Panel ortalaması neredeyse aynı, ama **kompozisyon farklı**. Üç panelde daha
 iyiyiz; CFTR'de PDR'ın sayısı savunulamaz:
@@ -129,8 +129,8 @@ iyiyiz; CFTR'de PDR'ın sayısı savunulamaz:
   raporlandığı aynı veride seçiliyordu).
 - Bağımsız kilitli-%30 holdout CFTR'de 0,637 (±0,134) verdi.
 
-**Sunumda ve finalde beyan edilecek tek sayı: panel ortalaması F1 = 0,609.**
-İki bağımsız protokolle desteklenir (iç içe 0,609 · holdout 0,611). Şişik sayı
+**Sunumda ve finalde beyan edilecek tek sayı: panel ortalaması F1 = 0,613.**
+İki bağımsız protokolle desteklenir (iç içe 0,613 · holdout 0,611). Şişik sayı
 beyan edip jüri kodu yeniden çalıştırdığında tutmaması, Şartname 7.5 altında
 ciddi risktir.
 

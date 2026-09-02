@@ -1,7 +1,7 @@
 # Sızıntı Kanıtı — dört katman (Q19)
 
 Bu dosyayı `sizinti_kaniti.py` üretir; her sayı koşum anında ölçülür.
-Üretim tarihi: 02.09.2026 16:57
+Üretim tarihi: 02.09.2026 17:41
 
 ## Katman 1 — "Maske-only" taban çizgisi: yüksek AUC sızıntı değil, ACMG PM2
 
@@ -45,7 +45,7 @@ görülmez; OOF, eşik ve nihai model dahil **her şey %70'te sıfırdan** kurul
 kilitli kısım şartnamedeki test kompozisyonuna örneklenir. Bu, rastgele CV
 yerine eğitim→test kaymasını taklit eden kurgudur.
 
-Ölçülen: panel ortalaması **0.611**, OOF tabanlı dürüst tahmin **0.609** —
+Ölçülen: panel ortalaması **0.611**, OOF tabanlı dürüst tahmin **0.613** —
 iki bağımsız protokol 0.002 farkla aynı sayıyı veriyor.
 
 ## Katman 4 — PAH doğal kontrol grubu

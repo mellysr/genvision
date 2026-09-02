@@ -103,9 +103,9 @@ python3 src/predict2.py --test ./test --art ./artefakt --out ./gonderim
 | `docs/GITHUB_DENETIMI.md` | Bu deponun eksik/fazla denetimi ve iş listesi |
 | `docs/KANSERGEN_DEVIR.md` | Sistemin tam devir dokümanı (her sayı ölçülmüştür) |
 
-**Beyan edilecek skor: panel ortalaması F1 = 0.609** (iç içe protokol; bağımsız
-holdout 0.611 ile doğrulandı). `modellerin_denenmesi/` tablolarındaki 0.88–0.93
+**Beyan edilecek skor: panel ortalaması F1 = 0.613** (iç içe protokol; bağımsız
+kilitli-%30 holdout 0.611 ile doğrulandı). `modellerin_denenmesi/` tablolarındaki 0.88–0.93
 aralığı **eğitim dağılımında, eşik 0.50** ile ölçülmüştür ve yarışma metriği
 değildir — ayrıntı: `docs/GITHUB_DENETIMI.md` §2.
 
-**Final günü öncesi:** `python3 src/final_senaryo_testleri.py` → 28/28 geçmeli.
+**Final günü öncesi:** `python3 src/final_senaryo_testleri.py` → 32/32 geçmeli.

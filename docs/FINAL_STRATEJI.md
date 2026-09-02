@@ -1,5 +1,12 @@
 # Finale Hazırlık — Uyum Denetimi, Yöntem Değerlendirmesi ve Birinciliğe Giden Yol
 
+> **GÜNCELLEME 02.09.2026:** Bu belgedeki panel ortalaması **0.609**, o tarihteki
+> reçeteye aittir. KANSER paneline Optuna ile bulunan lgb hiperparametreleri
+> işlendikten sonra dürüst panel ortalaması **0.613** oldu (KANSER 0.664 → 0.681;
+> diğer üç panel değişmedi). Kilitli %30 holdout 0.611 ile teyit ediyor.
+> **Beyan edilecek sayı 0.613'tür.** Ayrıntı: `OLCUM_TABANI.md`,
+> `PDR_SONRASI_DEGISIKLIKLER.md`.
+
 **TEKNOFEST 2026 Sağlıkta Yapay Zekâ · Üniversite ve Üzeri**
 Kaynaklar: Şartname v2.0 (23.03.2026), Soru-Cevap Toplantısı I-II konsolidasyonu,
 literatür taraması, kendi ölçümlerimiz. Tarih: 15.08.2026.

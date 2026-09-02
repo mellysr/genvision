@@ -85,7 +85,7 @@ Bir fikir ancak şu üçünü birden sağlarsa reçeteye girer:
 
 ## 6. Bunun rapora ve jüriye söylediği
 
-- Panel ortalaması **0,609** beyanımız değişmiyor; bu belge o sayının etrafındaki
+- Panel ortalaması **0,613** beyanımız değişmiyor; bu belge o sayının etrafındaki
   belirsizliği dürüstçe tarif ediyor (panel sapmaları: MASTER ±0,034, KANSER
   ±0,091, PAH ±0,081, **CFTR ±0,171**).
 - CFTR'de küçük iyileştirme iddiaları — kimden gelirse gelsin — ölçülemez.
