@@ -1,0 +1,20 @@
+# KanserGen / GenVision — final günü ortamı.
+# Sürümler PİNLİ: Şartname 7.5 jüriye kodu yeniden çalıştırma yetkisi veriyor,
+# beyan edilen sayının birebir çıkması için ortam sabit olmalı.
+#
+# scipy notu: 1.8.0 pinliydi ve numpy 1.26 ile UYUMSUZDU — her koşumda
+# "NumPy version >=1.17.3 and <1.25.0 is required" uyarısı basıyordu; temiz bir
+# makinede farklı çözülüp determinizm iddiasını çürütebilirdi. 1.11.4'e alındı
+# (numpy 1.26 ile uyumlu). Yükseltme sonrası smoke gönderimi dört panelde de
+# BAYT BAYT aynı çıktı — sayısal yol değişmedi.
+pandas==2.3.3
+numpy==1.26.4
+scipy==1.11.4
+scikit-learn==1.7.2
+lightgbm==4.7.0
+xgboost==3.2.0
+catboost==1.2.10
+joblib==1.5.3
+
+# Yalnızca ölçüm/analiz için (final günü tahmin yolunda KULLANILMAZ):
+optuna==4.9.0

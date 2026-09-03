@@ -1,0 +1,294 @@
+{
+  "MASTER": {
+    "kategori_yuzde": {
+      "AL_": 64.9,
+      "AA_": 13.88,
+      "EK_": 19.37,
+      "CAT_": 1.85,
+      "diğer": 0.0
+    },
+    "en_etkili_kolonlar": [
+      {
+        "kolon": "EK_7",
+        "yuzde": 7.472
+      },
+      {
+        "kolon": "EK_2",
+        "yuzde": 2.384
+      },
+      {
+        "kolon": "AAX_abs_pi",
+        "yuzde": 2.294
+      },
+      {
+        "kolon": "AL_327",
+        "yuzde": 2.248
+      },
+      {
+        "kolon": "AL_26",
+        "yuzde": 1.977
+      },
+      {
+        "kolon": "EK_4",
+        "yuzde": 1.927
+      },
+      {
+        "kolon": "AL_319",
+        "yuzde": 1.836
+      },
+      {
+        "kolon": "EK_9",
+        "yuzde": 1.82
+      },
+      {
+        "kolon": "AA_2",
+        "yuzde": 1.533
+      },
+      {
+        "kolon": "AAX_ref_hacim",
+        "yuzde": 1.462
+      },
+      {
+        "kolon": "AL_16",
+        "yuzde": 1.414
+      },
+      {
+        "kolon": "AL_11",
+        "yuzde": 1.387
+      },
+      {
+        "kolon": "EK_6",
+        "yuzde": 1.375
+      },
+      {
+        "kolon": "EK_8",
+        "yuzde": 1.229
+      },
+      {
+        "kolon": "AL_12",
+        "yuzde": 1.221
+      }
+    ],
+    "n_model": 3,
+    "n_ornek": 500
+  },
+  "KANSER": {
+    "kategori_yuzde": {
+      "AL_": 54.79,
+      "AA_": 17.07,
+      "EK_": 27.44,
+      "CAT_": 0.69,
+      "diğer": 0.0
+    },
+    "en_etkili_kolonlar": [
+      {
+        "kolon": "EK_9",
+        "yuzde": 7.989
+      },
+      {
+        "kolon": "EK_7",
+        "yuzde": 6.97
+      },
+      {
+        "kolon": "EK_4",
+        "yuzde": 3.899
+      },
+      {
+        "kolon": "AAX_abs_hacim",
+        "yuzde": 3.646
+      },
+      {
+        "kolon": "AL_184",
+        "yuzde": 2.984
+      },
+      {
+        "kolon": "AL_9",
+        "yuzde": 2.841
+      },
+      {
+        "kolon": "AL_215",
+        "yuzde": 2.705
+      },
+      {
+        "kolon": "AL_13",
+        "yuzde": 2.697
+      },
+      {
+        "kolon": "AL_52",
+        "yuzde": 2.51
+      },
+      {
+        "kolon": "AL_24",
+        "yuzde": 2.414
+      },
+      {
+        "kolon": "EK_5",
+        "yuzde": 2.283
+      },
+      {
+        "kolon": "AAX_d_pi",
+        "yuzde": 2.067
+      },
+      {
+        "kolon": "AL_8",
+        "yuzde": 2.055
+      },
+      {
+        "kolon": "EK_2",
+        "yuzde": 1.893
+      },
+      {
+        "kolon": "AA_2",
+        "yuzde": 1.84
+      }
+    ],
+    "n_model": 3,
+    "n_ornek": 388
+  },
+  "PAH": {
+    "kategori_yuzde": {
+      "AL_": 76.15,
+      "AA_": 2.35,
+      "EK_": 18.82,
+      "CAT_": 2.68,
+      "diğer": 0.0
+    },
+    "en_etkili_kolonlar": [
+      {
+        "kolon": "EK_7",
+        "yuzde": 8.479
+      },
+      {
+        "kolon": "AL_26",
+        "yuzde": 5.446
+      },
+      {
+        "kolon": "AL_331",
+        "yuzde": 3.827
+      },
+      {
+        "kolon": "AL_300",
+        "yuzde": 3.594
+      },
+      {
+        "kolon": "AL_186",
+        "yuzde": 2.323
+      },
+      {
+        "kolon": "AL_323",
+        "yuzde": 2.313
+      },
+      {
+        "kolon": "AL_49",
+        "yuzde": 2.218
+      },
+      {
+        "kolon": "AL_306",
+        "yuzde": 2.176
+      },
+      {
+        "kolon": "AL_12",
+        "yuzde": 2.169
+      },
+      {
+        "kolon": "EK_2",
+        "yuzde": 2.14
+      },
+      {
+        "kolon": "AL_171",
+        "yuzde": 1.944
+      },
+      {
+        "kolon": "AL_298",
+        "yuzde": 1.885
+      },
+      {
+        "kolon": "AL_302",
+        "yuzde": 1.732
+      },
+      {
+        "kolon": "AL_7",
+        "yuzde": 1.689
+      },
+      {
+        "kolon": "EK_1",
+        "yuzde": 1.688
+      }
+    ],
+    "n_model": 1,
+    "n_ornek": 372
+  },
+  "CFTR": {
+    "kategori_yuzde": {
+      "AL_": 75.92,
+      "AA_": 4.42,
+      "EK_": 18.05,
+      "CAT_": 1.6,
+      "diğer": 0.0
+    },
+    "en_etkili_kolonlar": [
+      {
+        "kolon": "EK_7",
+        "yuzde": 7.152
+      },
+      {
+        "kolon": "AA_1",
+        "yuzde": 2.485
+      },
+      {
+        "kolon": "EK_9",
+        "yuzde": 2.336
+      },
+      {
+        "kolon": "AL_327",
+        "yuzde": 2.334
+      },
+      {
+        "kolon": "AL_26",
+        "yuzde": 2.164
+      },
+      {
+        "kolon": "AA_2",
+        "yuzde": 1.936
+      },
+      {
+        "kolon": "EK_2",
+        "yuzde": 1.864
+      },
+      {
+        "kolon": "AL_319",
+        "yuzde": 1.692
+      },
+      {
+        "kolon": "AL_298",
+        "yuzde": 1.621
+      },
+      {
+        "kolon": "AL_287",
+        "yuzde": 1.611
+      },
+      {
+        "kolon": "EK_6",
+        "yuzde": 1.545
+      },
+      {
+        "kolon": "AL_11",
+        "yuzde": 1.451
+      },
+      {
+        "kolon": "AL_16",
+        "yuzde": 1.43
+      },
+      {
+        "kolon": "AL_91",
+        "yuzde": 1.372
+      },
+      {
+        "kolon": "AL_14",
+        "yuzde": 1.275
+      }
+    ],
+    "n_model": 1,
+    "n_ornek": 111
+  }
+}

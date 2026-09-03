@@ -1,0 +1,18 @@
+[MASTER ] n= 2931 özellik= 313 model=lgb+xgb+cat +AA
+          AUC=0.8589  eşik=0.90 (band 0.79-0.94)  oran hedefi=%23
+          beklenen test F1: DÜRÜST=0.522 (±0.034)  [raporlanan 0.528, iyimserlik +0.006]
+[KANSER ] n=  388 özellik= 301 model=lgb+xgb+cat +AA
+          AUC=0.9166  eşik=0.75 (band 0.60-0.93)  oran hedefi=%27
+          beklenen test F1: DÜRÜST=0.681 (±0.093)  [raporlanan 0.690, iyimserlik +0.009]
+[PAH    ] n=  372 özellik= 351 model=lgb
+          AUC=0.7797  eşik=0.94 (band 0.89-0.96)  oran hedefi=%49
+          beklenen test F1: DÜRÜST=0.627 (±0.081)  [raporlanan 0.623, iyimserlik -0.004]
+[CFTR   ] n=  111 özellik= 351 model=lgb
+          AUC=0.9354  eşik=0.85 (band 0.59-0.97)  oran hedefi=%23
+          beklenen test F1: DÜRÜST=0.624 (±0.171)  [raporlanan 0.722, iyimserlik +0.097]
+DÖRT PANEL ORTALAMASI (yarışma skorunun %90'ı):
+   DÜRÜST beklenti (eşik dışarıda seçilmiş) -> 0.613
+   raporlanan (eşik aynı veride seçilmiş)   -> 0.641
+   Rapora/sunuma DÜRÜST olanı yazın.
+
+Süre: 139 sn
